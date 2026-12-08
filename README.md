@@ -48,7 +48,7 @@ Verilog 工程（RTL + testbench + qsf），自动调用 Quartus 编译、ModelS
 - 显存：7B Q4 约 5.6GB（8GB 可跑）
 
 ```bat
-git clone <repo-url>
+git clone https://github.com/rexingz/shudian-agent-platform.git
 cd <repo>
 pip install -r requirements.txt
 ```
