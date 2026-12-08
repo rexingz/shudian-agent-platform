@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  syntax-and-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Compile all Python sources
+        run: python -m compileall -q deai tools app.py installer
+      - name: Unit tests (no Quartus/ModelSim/Ollama required)
+        run: python tests/test_units.py
+      - name: App import smoke test
+        run: python -c "import deai.config, deai.tui, deai.agent, deai.skills, deai.pdf; print('imports ok')"

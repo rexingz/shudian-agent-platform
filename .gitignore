@@ -1,0 +1,45 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# ---- 运行时/生成物 ----
+sessions/*
+!sessions/.gitkeep
+.logs/*
+!.logs/.gitkeep
+workspace/*
+!workspace/.gitkeep
+.downloads/
+dist/
+.eda_work/
+*.dlstate.json
+
+# ---- 本机环境（不同电脑不同）----
+config/settings.json
+config/Modelfile.*
+vendor/
+.pylibs/
+
+# ---- 模型/大文件 ----
+*.gguf
+*.bin
+*.wlf
+*.vcd
+*.sof
+*.qdb
+*.qws
+*.mti
+*.transcript
+
+# ---- IDE / 系统 ----
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---- 测试临时 ----
+tests/_ollama_zip/
+tests/_selftest/

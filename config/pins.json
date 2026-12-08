@@ -1,0 +1,11 @@
+{
+  "board": "EP4CE6E22C8 (Cyclone IV E, 144-TQFP)",
+  "clk": "PIN_89",
+  "clk50": "PIN_90",
+  "leds": ["PIN_46", "PIN_50", "PIN_52", "PIN_54", "PIN_58", "PIN_53", "PIN_51", "PIN_49"],
+  "keys": ["PIN_24", "PIN_31", "PIN_30", "PIN_33", "PIN_32", "PIN_42", "PIN_39", "PIN_44", "PIN_43", "PIN_13", "PIN_6", "PIN_144", "PIN_8", "PIN_7", "PIN_11", "PIN_10", "PIN_142", "PIN_137"],
+  "seg_sel": ["PIN_119", "PIN_126", "PIN_115", "PIN_125", "PIN_114", "PIN_121", "PIN_113", "PIN_120"],
+  "segments": {"a": "PIN_112", "b": "PIN_100", "c": "PIN_104", "d": "PIN_111", "e": "PIN_106", "f": "PIN_110", "g": "PIN_103", "dp": "PIN_86"},
+  "uart_rxd": "PIN_132",
+  "uart_txd": "PIN_127"
+}

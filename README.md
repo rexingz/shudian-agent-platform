@@ -1,0 +1,241 @@
+# 数电 Agent 平台（Shudian Agent Platform）
+
+> 纯终端（TUI）的数字电路 / FPGA 本地 AI Agent 平台：接入本地 Ollama 上的千问代码小模型，
+> 内置从真实 Quartus 实验蒸馏的 **verilog-codegen** 技能与 **PDF 阅读** 技能，
+> 能自动调用 **Quartus 编译查错** 与 **ModelSim 仿真出波形图**。
+
+![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
+![Platform](https://img.shields.io/badge/Platform-Windows-0078D6)
+![Model](https://img.shields.io/badge/Local%20LLM-Qwen2.5--Coder--7B-8A2BE2)
+![License](https://img.shields.io/badge/License-MIT-green)
+
+![full_adder 波形](docs/images/full_adder_waveform.png)
+
+## 这是什么
+
+一句话：**在终端里说“在桌面创建一个全加器项目”**，平台会用本地 7B 代码模型生成
+Verilog 工程（RTL + testbench + qsf），自动调用 Quartus 编译、ModelSim 仿真，
+最后渲染出数字波形 PNG——全程不联网、不需要 GUI。
+
+适合：
+- 数字电子技术 / FPGA 课程实验（Quartus 18.1 + ModelSim ASE）；
+- 想用一个本地小模型 + 技能 + 工具链自动写 Verilog 的人；
+- 想参考「小模型 + 编译器反馈 + 确定性修复」做本地代码 Agent 的开发者。
+
+## 功能
+
+| 能力 | 说明 |
+|---|---|
+| **TUI 对话** | 流式回答、代码块高亮、会话历史、斜杠补全；无 GUI 依赖 |
+| **本地千问代码模型** | Qwen2.5-Coder-7B-Instruct（Ollama，8GB 显存可跑 Q4） |
+| **自然语言 Agent** | “编写/创建/做一个…项目，放在桌面” → 自动生成完整工程目录 |
+| **代码生成技能** | 从 7 个真实 Quartus 实验蒸馏：要求→端口表→RTL→testbench→qsf→自检 |
+| **PDF 阅读技能** | PyMuPDF 按页提取；支持 `/pdf "路径.pdf" 读取这篇生成代码` |
+| **Quartus 自动编译** | `quartus_sh --flow compile` + `.qmsg` 错误解析 + 自动改错（≤3 轮） |
+| **ModelSim 自动仿真** | `vlog + vsim -c` → VCD/WLF → 数字波形 PNG |
+| **全自动流水线** | 生成 → 编译 → 确定性修复/模型修复 → 仿真 → 波形，一条命令完成 |
+| **一键安装器** | Agent + Ollama + 模型全链条部署（`tools/build_installer.py`） |
+
+![自动流程生成波形](docs/images/waveform_exp4.png)
+
+## 快速开始
+
+### 1. 环境
+
+- Windows 10/11 + Python 3.10+
+- [Ollama](https://ollama.com/)（平台可自动拉起；缺失时安装器会从 ModelScope 下载运行时）
+- 可选：Quartus Prime 18.1 Lite、ModelSim ASE（没有则 EDA 命令不可用，其它功能正常）
+- 显存：7B Q4 约 5.6GB（8GB 可跑）
+
+```bat
+git clone <repo-url>
+cd <repo>
+pip install -r requirements.txt
+```
+
+### 2. 准备模型（二选一）
+
+```bat
+:: 方式 A：一键安装器（推荐，自动下载 Ollama + 模型 + 校验）
+安装.bat
+:: 或
+python tools\setup_model.py --model coder7b
+
+:: 方式 B：已有 Ollama 模型，只做检查
+python tools\setup_model.py --check
+```
+
+模型清单在 `config/models.json`：`coder7b`（默认 4.7GB）、`coder7b-q5`（5.4GB）、`coder1.5b`（1.1GB）。
+
+### 3. 配置（可选）
+
+```bat
+copy config\settings.example.json config\settings.json
+:: 按需填写 ollama.exe / Quartus / ModelSim 路径；留空会自动探测/使用默认值
+```
+
+> 安装器 / `tools/setup_model.py` 会自动写入本机路径，一般不需要手改。
+
+### 4. 启动
+
+```bat
+start.bat
+:: 或
+python app.py
+```
+
+自检：
+
+```bat
+python app.py --check
+```
+
+## 使用示例
+
+直接输入自然语言（不需要记命令）：
+
+```
+在桌面创建一个全加器项目
+编写一个十进制可逆计数器，项目放在 D:\我的项目
+做一个 UART 发送器 9600 8N1
+```
+
+PDF 转代码：
+
+```
+/pdf "D:\资料\实验3-Verilog层次化文件设计.pdf" 读取这篇PDF生成代码
+```
+
+常用命令：
+
+| 命令 | 说明 |
+|---|---|
+| `/agent <要求>` | 全自动：生成→编译→改错→仿真→波形 |
+| `/code <要求>` | 只生成工程文件 |
+| `/pdf <文件> [页码] [要求]` | 读 PDF（支持引号/空格/中文/目录）并总结或转代码 |
+| `/compile [目录]` / `/sim [目录]` / `/wave <vcd>` | 手动编译 / 仿真 / 渲染波形 |
+| `/skill list\|on\|off\|show\|ref` | 技能管理 |
+| `/model <名称>` / `/models` | 切换 / 列出本地模型 |
+| `/env` / `/tools` / `/proj` `/cd` `/pwd` | 环境、工具、工程目录 |
+| `/help` | 全部命令 |
+
+## 架构
+
+```
+┌──────────────────────── TUI（prompt_toolkit + ANSI）────────────────────────┐
+│  deai/tui.py：对话 / 自然语言路由 / 斜杠命令 / 会话历史 / 流式渲染          │
+│     ├── deai/agent.py     生成→落盘→Quartus→改错→评审→ModelSim→波形        │
+│     ├── deai/skills.py    技能加载 + 按需求检索（SKILL.md / references）     │
+│     ├── deai/pdf.py       PDF 提取（PyMuPDF）                                │
+│     └── deai/scaffold.py  端口解析 + qpf/qsf/sim.do 生成                    │
+└───────────────┬───────────────────────────────┬─────────────────────────────┘
+                │ HTTP localhost                │ subprocess
+                ▼                               ▼
+        Ollama :11434                   Quartus / ModelSim
+        qwen2.5-coder:7b                tools/eda：编译错误解析、仿真、VCD→PNG
+```
+
+关键设计：
+- **技能即上下文**：技能是 Markdown，按需求检索注入，小模型无需 RAG 框架；
+- **编译器闭环**：Quartus/ModelSim 错误回喂模型 + 确定性修复（reg/wire 冲突、qsf 语法、
+  器件型号、下划线断言、未声明变量…），修不好再用按端口生成的兜底 testbench；
+- **模型可替换**：`/model` 可切换任意本地 Ollama 模型。
+
+更细的说明见 `docs/architecture.md`、`docs/eda.md`、`docs/model.md`。
+
+## 技能
+
+### verilog-codegen
+
+从 7 个真实 Quartus 工程（七段译码、数据选择器、层次化顶层、十进制可逆计数器、
+可控分频器、动态扫描、按键消抖 FSM）蒸馏而来：
+
+- `SKILL.md`：读要求 → 端口/时序拆解 → 命名 → 选模板 → 可综合 RTL → testbench → qsf → 自检；
+- `references/projects.md`：7 个项目「要求→端口→写法→坑」；
+- `references/patterns.md`：11 组可抄模板；
+- `references/checklist.md`：提交前自检清单；
+- `references/real-projects.md`：UART 发送/接收、动态扫描、消抖等真实项目模板。
+
+### pdf-reader
+
+- `SKILL.md` + `scripts/pdf_extract.py`（独立 CLI）；
+- 支持 `--pages / --md / --json / --images`；
+- 路径鲁棒：引号、空格、中文、目录、模糊搜索；
+- 平台 `/pdf` 支持“读取这篇 PDF 生成代码”，自动转入 Agent。
+
+## EDA 自动化（加分项）
+
+- `quartus_compile(project_dir)`：全编译 + 错误/警告解析（文件/行号）；
+- `modelsim_sim(srcs, top)`：vlog + vsim -c → VCD/WLF；
+- `render_waveform(vcd, png)`：纯 Python VCD 解析 + matplotlib 数字波形；
+- 中文路径自动暂存到 ASCII 路径执行（Quartus/ModelSim 不支持中文路径）。
+
+参考自检：
+
+```bat
+python tools\eda\selftest.py             :: 仿真 + 波形
+python tools\eda\selftest.py --quartus   :: 再加 Quartus 全编译
+```
+
+## 模型能力与边界
+
+用独立参考 testbench（先由 golden 设计验证）对 6 类任务打分：
+
+| 任务 | 编译 | 接口 | 功能 |
+|---|---|---|---|
+| 2选1 选择器 / 可逆计数器 / 分频器 / UART 发送器 | ✔ | ✔ | ✔ |
+| 3 位动态扫描显示 | ✔ | ✔ | ✘（位选/编码理解错） |
+| 按键消抖 FSM + 计数器 | ✔ | ✔ | ✘（时钟路由/极性） |
+
+**功能 4/6，编译 6/6，接口 6/6**。结论：7B + 本平台适合课程实验与小模块的全自动流程，
+复杂多约束项目仍需人工 review；换 Q5 量化或更大模型可提升上限。详见 `docs/capability-eval.md`。
+
+复现：
+
+```bat
+python tests\validate_ref_tb.py      :: 先验证评测 testbench 正确（golden 设计）
+python tests\eval_capability.py      :: 跑 6 任务评测
+```
+
+## 目录结构
+
+```
+├── app.py                  # 入口
+├── deai/                   # 平台核心
+├── skills/                 # 技能（verilog-codegen / pdf-reader）
+├── tools/                  # 模型下载器、EDA 自动化、安装器构建
+├── installer/              # 一键安装器逻辑
+├── tests/                  # 单元测试、参考 TB、golden 设计、能力评测
+├── docs/                   # 架构 / 模型 / EDA / 技能 / 评测
+├── examples/full_adder/    # 平台一句话生成的示例工程
+├── config/                 # settings.example.json、pins.json、models.json
+└── requirements.txt
+```
+
+## 一键部署到新机器
+
+```bat
+python tools\build_installer.py       :: 生成 dist/数电Agent平台-安装器-*.zip
+```
+
+把 zip 拷到新机器，解压后双击 `安装.bat`：自动装依赖、部署 Agent、下载 Ollama 运行时、
+下载/导入模型、探测 Quartus/ModelSim、自检、创建桌面快捷方式。
+
+## 测试
+
+```bat
+python -m compileall -q deai tools app.py installer
+python tests\test_units.py            :: 纯单元测试（CI 可跑）
+python tests\validate_ref_tb.py       :: 需要 ModelSim
+python app.py --check                 :: 需要 Ollama + 模型
+```
+
+## License
+
+[MIT](LICENSE)
+
+## 声明
+
+- 本项目生成的 Verilog/工程文件由本地小模型产出，**不保证功能语义 100% 正确**，请人工复核；
+- Quartus / ModelSim 为 Intel 商业软件，本项目仅调用本机已安装版本，不包含其任何文件；
+- 技能内容蒸馏自本人课程实验，已做学号/路径脱敏。

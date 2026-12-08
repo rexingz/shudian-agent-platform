@@ -1,0 +1,44 @@
+{
+  "platform_name": "数电 Agent 平台",
+  "version": "1.0.0",
+  "model": "qwen2.5-coder:7b",
+  "ollama": {
+    "host": "http://127.0.0.1:11434",
+    "exe": "",
+    "models_dir": "",
+    "auto_start": true,
+    "start_timeout": 40
+  },
+  "generation": {
+    "num_ctx": 12288,
+    "temperature": 0.2,
+    "top_p": 0.9,
+    "think": false,
+    "max_history_chars": 24000,
+    "max_tool_rounds": 3
+  },
+  "paths": {
+    "skills": "skills",
+    "sessions": "sessions",
+    "projects": "workspace/projects",
+    "outputs": "workspace/outputs",
+    "pdf_libs": ""
+  },
+  "skills": {
+    "default": [
+      "verilog-codegen"
+    ],
+    "pdf": "pdf-reader"
+  },
+  "agent": {
+    "auto_route": true,
+    "auto_apply": true
+  },
+  "eda": {
+    "quartus_bin": "",
+    "modelsim_bin": "",
+    "modelsim_ini": "",
+    "family": "Cyclone IV E",
+    "device": "EP4CE6E22C8"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "_comment": "数电 Agent 平台模型/运行时清单。所有条目来自 ModelScope（国内可直连）。",
+  "ollama_runtime": {
+    "name": "Ollama Windows amd64 运行时",
+    "url": "https://www.modelscope.cn/models/minghz123/ollama/resolve/master/ollama-windows-amd64.zip",
+    "size": 1456530372,
+    "sha256": "11411244d4f92b75d7431eeda1a572d5df550d992b6fbdae63a6e5ba932f7633",
+    "extract_to": "D:\\Ollama_Models\\runtime"
+  },
+  "models": {
+    "coder7b": {
+      "desc": "Qwen2.5-Coder-7B-Instruct Q4_K_M（默认，8GB 显存推荐）",
+      "model": "qwen2.5-coder:7b",
+      "alias": "qwen-coder-7b",
+      "gguf": "D:\\Ollama_Models\\gguf\\qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "url": "https://www.modelscope.cn/models/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/master/qwen2.5-coder-7b-instruct-q4_k_m.gguf",
+      "size": 4683073536,
+      "sha256": "509287f78cb4d4cf6b3843734733b914b2c158e43e22a7f4bf5e963800894d3c",
+      "num_ctx": 12288
+    },
+    "coder7b-q5": {
+      "desc": "Qwen2.5-Coder-7B-Instruct Q5_K_M（质量更高，8GB 显存可跑但更紧）",
+      "model": "qwen2.5-coder:7b-q5",
+      "alias": "qwen-coder-7b-q5",
+      "gguf": "D:\\Ollama_Models\\gguf\\qwen2.5-coder-7b-instruct-q5_k_m.gguf",
+      "url": "https://www.modelscope.cn/models/Qwen/Qwen2.5-Coder-7B-Instruct-GGUF/resolve/master/qwen2.5-coder-7b-instruct-q5_k_m.gguf",
+      "size": 5444831232,
+      "sha256": "586844eac4d6d6321689f0192c8aa8e69cd8625974a5cc2d925b1a03366e4d16",
+      "num_ctx": 8192
+    },
+    "coder1.5b": {
+      "desc": "Qwen2.5-Coder-1.5B-Instruct Q4_K_M（极速/低显存备用）",
+      "model": "qwen2.5-coder:1.5b",
+      "alias": "qwen-coder-1.5b",
+      "gguf": "D:\\Ollama_Models\\gguf\\qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+      "url": "https://www.modelscope.cn/models/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF/resolve/master/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+      "size": 1117320768,
+      "sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+      "num_ctx": 8192
+    }
+  },
+  "local_models": {
+    "qwen3.5-9b": {
+      "desc": "本机已有的 Qwen3.5-9B GGUF（通用模型，默认导入为 asukachan）",
+      "gguf": "D:\\Ollama_Models\\modelscope\\models\\unsloth\\Qwen3.5-9B-GGUF\\Qwen3.5-9B-Q4_K_M.gguf",
+      "modelfile": "D:\\Ollama_Models\\modelscope\\models\\unsloth\\Qwen3.5-9B-GGUF\\Modelfile.txt"
+    }
+  }
+}
