@@ -31,7 +31,9 @@ def split_arg_path(rest: str) -> tuple[str, str]:
     m = re.match(r'^["\'](.+?)["\']\s*(.*)$', s, re.S)
     if m:
         return m.group(1).strip(), m.group(2).strip()
-    if re.match(r"^(?:[A-Za-z]:[\\/]|\\\\)", s):
+    first = s.split()[0] if s.split() else s
+    if (re.match(r"^(?:[A-Za-z]:[\\/]|\\\\|/|~[/\\]|\.{1,2}[/\\])", s)
+            or "/" in first or "\\" in first):
         parts = s.split()
         for n in range(len(parts), 0, -1):
             cand = " ".join(parts[:n]).strip()

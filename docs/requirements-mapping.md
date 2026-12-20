@@ -21,7 +21,7 @@
 | 15 | 下载 Agent 附带模型的全链条安装器 | `dist/数电Agent平台-安装器-v1.0.zip`（60MB）：双击 `安装.bat` → 依赖检查 → 部署 Agent 本体 → 安装 Ollama → 下载/导入模型 → 探测 Quartus/ModelSim → 自检 → 桌面快捷方式；支持 `--agent-url` 在线包、`--skip-model`、`--force` | ✔（实测试装 6/6） | `installer/bootstrap.py`、`tools/build_installer.py`、`dist/` |
 | 16 | 把 2026 新增的第 8 个实验（外星萤火虫）整合进 skill | exp8 技能正文 §4.7 + projects.md exp8 + patterns.md P12 + checklist exp8 + 检索关键词/工程名/f0→ECLK/PIN_23 引脚启发式 + exp8 golden/参考 TB/能力评测任务；`tests/validate_ref_tb.py` 7 任务 ALL PASS | ✔ | `skills/verilog-codegen/`、`tests/ref_tb/ref_exp8.v`、`tests/eval_capability.py` |
 | 17 | 新增「Agent 根据要求修改代码」功能 | 自然语言修改路由（修改/加/改/去掉/给这个工程… / 指代当前工程 / 显式路径 / 工程名/中文提示）+ `/edit`（别名 `/modify`）：备份旧版→只改受影响文件→按需求重锁引脚/补新端口引脚→编译改错→仿真→波形；支持连续多轮修改；`tests/test_units.py` 30 项通过 | ✔ | `deai/edit.py`、`deai/agent.py::run_modify`、`deai/prompt.py::modify_prompt`、`deai/tui.py::cmd_edit` |
-| 18 | 整理项目并发布到 GitHub | 脱敏（学号/用户名）→ 仓库规范化（README/LICENSE/CHANGELOG/CONTRIBUTING/CI/.gitignore/requirements/示例/截图/单元测试）→ 本地 git 初始化 → 上传 `rexingz/shudian-agent-platform`；Release v1.0.0（首个版本）、v1.1.0（exp8 + 修改功能，附新安装包）；当前 **89 文件 / 3 提交** | ✔ | https://github.com/rexingz/shudian-agent-platform |
+| 18 | 整理项目并发布到 GitHub | 脱敏（学号/用户名）→ 仓库规范化（README/LICENSE/CHANGELOG/CONTRIBUTING/CI/.gitignore/requirements/示例/截图/单元测试）→ 本地 git 初始化 → 上传 `rexingz/shudian-agent-platform`；Release v1.0.0（首个版本）、v1.1.0（exp8 + 修改功能，附新安装包）；**89 文件**；GitHub Actions CI（编译 + 30 项单测） | ✔ | https://github.com/rexingz/shudian-agent-platform |
 
 ## 实测证据（本机，2026-12-07 初测；2026-12-20 补充 exp8 与修改功能）
 
