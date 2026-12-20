@@ -132,23 +132,44 @@ def assign_pins(ports: list[dict], pins: dict, quarter: bool = False) -> tuple[d
         if port["direction"] != "input":
             continue
         n = port["name"].lower()
-        if n in ("clk", "clock", "clk_in", "clk_i", "sys_clk"):
-            chosen = pins.get("clk50") if n in ("clk50", "sys_clk") else pins.get("clk")
+        if n in ("clk", "clock", "clk_in", "clk_i", "sys_clk", "clk0", "clk1", "clk_0", "clk_1"):
+            if n in ("clk0", "clk_0"):
+                chosen = pins.get("clk0") or pins.get("clk")
+            elif n in ("clk1", "clk_1"):
+                chosen = pins.get("clk1") or pins.get("clk")
+            elif n in ("clk50", "sys_clk"):
+                chosen = pins.get("clk50")
+            else:
+                chosen = pins.get("clk")
             assign(port["name"], chosen)
-            used.add(chosen)
-    # 输入：按键/开关
+            if chosen:
+                used.add(chosen)
+    # 特殊输入：外部时钟输入 ECLK（exp8 的 f0）、串口 RXD
     for port in ports:
         if port["direction"] != "input" or port["name"] in mapping:
             continue
         n = port["name"].lower()
-        if any(k in n for k in ("sw", "key", "en", "clr", "load", "upd", "rst", "start", "stop", "sel", "din")):
-            for bit in expand_bits(port):
-                pin = take(keys)
-                if pin:
-                    assign(bit, pin)
-                    key_idx += 1
-                else:
-                    warnings.append(f"按键引脚不足: {bit}")
+        if n in ("f0", "eclk", "ext_clk", "clk_ext", "f_in", "fin"):
+            pin = pins.get("eclk")
+            assign(port["name"], pin)
+            if pin:
+                used.add(pin)
+        elif n in ("rxd", "uart_rxd", "rx", "uart_rx"):
+            pin = pins.get("uart_rxd")
+            assign(port["name"], pin)
+            if pin:
+                used.add(pin)
+    # 输入：按键/开关（时钟/ECLK/UART 已处理；其余输入统一按开关分配，避免漏锁引脚）
+    for port in ports:
+        if port["direction"] != "input" or port["name"] in mapping:
+            continue
+        for bit in expand_bits(port):
+            pin = take(keys)
+            if pin:
+                assign(bit, pin)
+                key_idx += 1
+            else:
+                warnings.append(f"按键引脚不足: {bit}")
     # 输出：LED / 数码管 / 段选
     for port in ports:
         if port["direction"] not in ("output",):
@@ -176,6 +197,113 @@ def assign_pins(ports: list[dict], pins: dict, quarter: bool = False) -> tuple[d
             else:
                 warnings.append(f"LED 引脚不足: {bit}")
     return mapping, warnings
+
+
+def add_missing_pins(qsf_path: str | Path, top_text: str, pins: dict,
+                     top: str | None = None) -> list[str]:
+    """给 qsf 里漏锁的端口补引脚（修改工程新增端口时用）。
+
+    - 保留 qsf 里已有的 set_location_assignment 不动；
+    - 只给「顶层端口里还没锁」的信号，从剩余可用引脚池按启发式分配；
+    - 追加到 qsf 末尾，返回新增的 ['PIN_xx -> sig', ...]。
+    """
+    qsf = Path(qsf_path)
+    if not qsf.exists():
+        return []
+    text = qsf.read_text(encoding="utf-8", errors="replace")
+    existing: dict[str, str] = {}
+    for m in re.finditer(r"set_location_assignment\s+(PIN_\w+)\s+-to\s+(\S+)", text):
+        existing[m.group(2).strip()] = m.group(1)
+    module_name = top
+    if not module_name:
+        mm = re.search(r"\bmodule\s+(\w+)", top_text)
+        module_name = mm.group(1) if mm else None
+    if not module_name:
+        return []
+    ports = parse_module_ports(top_text, module_name)
+    if not ports:
+        return []
+    missing_ports = [p for p in ports if any(b not in existing for b in expand_bits(p))]
+    if not missing_ports:
+        return []
+    used = set(existing.values())
+    filtered = dict(pins)
+    for key in ("leds", "keys", "seg_sel"):
+        if key in filtered:
+            filtered[key] = [p for p in filtered[key] if p not in used]
+    for key in ("clk", "clk0", "clk1", "clk50", "eclk", "uart_rxd", "uart_txd"):
+        if filtered.get(key) in used:
+            filtered[key] = None
+    mapping, _warns = assign_pins(missing_ports, filtered)
+    added: list[str] = []
+    lines: list[str] = []
+    for sig, pin in mapping.items():
+        if sig in existing or pin in used:
+            continue
+        used.add(pin)
+        existing[sig] = pin
+        lines.append(f"set_location_assignment {pin} -to {sig}")
+        added.append(f"{pin} -> {sig}")
+    if lines:
+        if not text.endswith("\n"):
+            text += "\n"
+        qsf.write_text(text + "\n# [平台自动补齐新端口引脚]\n" + "\n".join(lines) + "\n",
+                       encoding="utf-8")
+    return added
+
+
+def apply_requested_pins(requirement: str, qsf_path: str | Path, pins: dict,
+                         valid_signals: set[str] | None = None) -> list[str]:
+    """按需求文字里明确写出的引脚（如「en 锁到 SW3」「SW0 接 rst」）重锁 qsf。
+
+    支持的板级别名：SW0..SW4、LED0..LED7、CLK0/CLK1、ECLK。
+    返回 ['PIN_xx -> sig', ...]。
+    """
+    qsf = Path(qsf_path)
+    if not qsf.exists() or not requirement:
+        return []
+    target_map: dict[str, str] = {}
+    for i, p in enumerate(pins.get("keys", [])[:5]):
+        target_map[f"sw{i}"] = p
+    for i, p in enumerate(pins.get("leds", [])[:8]):
+        target_map[f"led{i}"] = p
+    for alias, key in (("clk0", "clk0"), ("clk1", "clk1"), ("eclk", "eclk")):
+        if pins.get(key):
+            target_map[alias] = pins[key]
+
+    pairs: list[tuple[str, str]] = []
+    p1 = re.compile(
+        r"(?i)(?<![A-Za-z0-9_])([A-Za-z_]\w*)[\s，,、:：]*(?:接(?:到)?|锁到|锁在|锁|连接到|连到|→|->)"
+        r"[\s，,、:：]*(SW[0-4]|LED[0-7]|CLK[01]|ECLK)(?![A-Za-z0-9_])")
+    p2 = re.compile(
+        r"(?i)(?<![A-Za-z0-9_])(SW[0-4]|LED[0-7]|CLK[01]|ECLK)[\s，,、:：]*(?:接(?:到)?|连到|→|->)"
+        r"[\s，,、:：]*([A-Za-z_]\w*)(?![A-Za-z0-9_])")
+    for m in p1.finditer(requirement):
+        pairs.append((m.group(1), m.group(2).lower()))
+    for m in p2.finditer(requirement):
+        pairs.append((m.group(2), m.group(1).lower()))
+
+    text = qsf.read_text(encoding="utf-8", errors="replace")
+    lines = text.splitlines()
+    added: list[str] = []
+    seen: set[str] = set()
+    for sig, alias in pairs:
+        pin = target_map.get(alias)
+        if not pin or sig in seen:
+            continue
+        if valid_signals is not None and sig not in valid_signals:
+            continue
+        seen.add(sig)
+        # 去掉该信号原有约束、以及该引脚被其它信号占用的情况
+        lines = [ln for ln in lines
+                 if not re.search(rf"set_location_assignment\s+\S+\s+-to\s+{re.escape(sig)}\s*$", ln.strip())
+                 and not re.search(rf"set_location_assignment\s+{re.escape(pin)}\s+-to\s+", ln, re.I)]
+        lines.append(f"set_location_assignment {pin} -to {sig}")
+        added.append(f"{pin} -> {sig}")
+    if added:
+        qsf.write_text("\n".join(lines) + "\n# [平台按需求文字重锁引脚]\n"
+                       + "\n".join(f"# {a}" for a in added) + "\n", encoding="utf-8")
+    return added
 
 
 QPF_TEMPLATE = """# -------------------------------------------------------------------------- #

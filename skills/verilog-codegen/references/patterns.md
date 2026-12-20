@@ -617,3 +617,114 @@ sim.do                  ModelSim 批处理
 wave_view.do            ModelSim 波形查看（可选）
 <P>_exp<N>_test.wlf     仿真结果（提交要求）
 ```
+
+---
+
+## P12 边沿检测 + 定宽脉冲 + 多脉冲序列（exp8 外星萤火虫）
+
+**适用**：要求「检测输入上升沿 → 输出固定宽度脉冲」「与输入同频同相、脉宽固定」
+「双脉冲/三脉冲序列」；输入信号频率/占空比可变，输出脉宽由系统时钟定时。
+
+### P12.1 时间↔周期换算（先算再做）
+
+| 系统时钟 | 0.1ms | 0.3ms | 0.5ms | 1ms |
+|---|---|---|---|---|
+| 6MHz（exp8） | 600 | 1800 | 3000 | 6000 |
+| 50MHz（通用） | 5000 | 15000 | 25000 | 50000 |
+
+`N = round(T_pulse × f_clk)`；计数范围 `0..N-1`，判 `cnt == N-1` 归零。
+
+### P12.2 两级同步 + 沿检测（所有异步输入都先过）
+
+```verilog
+reg sig_t1, sig_t2;
+always @(posedge clk) begin
+    sig_t1 <= sig;       // 上一拍
+    sig_t2 <= sig_t1;    // 上上拍
+    // 上升沿: sig_t2==0 && sig_t1==1  下降沿: sig_t2==1 && sig_t1==0
+    if (sig_t2 == 1'b0 && sig_t1 == 1'b1) begin
+        // 检测到上升沿，执行动作
+    end
+end
+```
+
+延迟 ≈ 3 个系统时钟（2 级同步 + 1 级状态更新）；需要更小延迟就提高系统时钟。
+
+### P12.3 定宽脉冲发生器（输出与输入同频同相、宽度固定）
+
+```verilog
+localparam integer W = 1800;   // 0.3ms @ 6MHz
+reg [10:0] cnt;
+reg out_pulse;
+always @(posedge clk) begin
+    in_t1 <= in;  in_t2 <= in_t1;
+    if (in_t2 == 1'b0 && in_t1 == 1'b1) begin   // 每次输入上升沿都重触发
+        out_pulse <= 1'b1;
+        cnt <= 11'd0;
+    end
+    else if (out_pulse) begin
+        if (cnt == W - 1) begin
+            out_pulse <= 1'b0;
+            cnt <= 11'd0;
+        end
+        else cnt <= cnt + 1'b1;
+    end
+end
+```
+
+- 脉宽 = W 个时钟周期（高电平从检测沿后的那一拍算起，共 W 拍）；
+- 输入周期 > 输出脉宽时每个输入周期都产生一个固定宽脉冲；
+- 输入周期 < 输出脉宽时会被下一次重触发「续上」，脉宽仍由最后一次沿决定。
+
+### P12.4 多脉冲序列（双脉冲 / 三脉冲）
+
+用「相位计数 + 分段比较」：每段 600 拍（0.1ms）高/低交替。
+
+```verilog
+// 启动：f1 上升沿 → gen=1, cnt=0, f2=1
+// 双脉冲（总 1800 拍：高 0.1ms + 低 0.1ms + 高 0.1ms）
+if (cnt == 12'd1799) begin gen <= 1'b0; f2 <= 1'b0; end
+else begin
+    cnt <= cnt + 1'b1;
+    f2 <= (cnt < 12'd600) || (cnt >= 12'd1200);
+end
+// 三脉冲（总 3000 拍：高/低/高/低/高 各 600 拍）
+if (cnt == 12'd2999) begin gen <= 1'b0; f2 <= 1'b0; end
+else begin
+    cnt <= cnt + 1'b1;
+    f2 <= (cnt < 12'd600) || (cnt >= 12'd1200 && cnt < 12'd1800)
+          || (cnt >= 12'd2400);
+end
+```
+
+- 脉冲串进行中忽略新的启动沿（`gen` 标志）；结束后等待下一个上升沿；
+- 模式选择（sta）用同步后的值；若要求启动时锁存模式，在启动沿把 `sta_t2` 存入 `mode`；
+- 「离开边界变信虫」= 模式优先：`if (p_sync == 0) f2 <= f1_d; else ...`。
+
+### P12.5 testbench 测量要点（脉宽/相位/脉冲个数）
+
+- 6MHz 时钟：``always #83.333 clk = ~clk;``（周期 166.666ns）；
+- 用 `time` 记录上升沿时刻：`@(posedge f1); t1=$time;` 或每 10ns 轮询；
+- 测脉宽：`t_rise=$time; @(negedge f1); width=$time-t_rise;`，断言
+  `width` 在 300µs±5µs（或 100µs±2µs）内；
+- 测相位：`t0=$time`（f0 上升沿）→ `@(posedge f1)` 得到 `t1`，断言 `t1-t0 <= 3µs`；
+- 测双/三脉冲：在 f2 上升沿后按 50µs 间隔采样（+50→1, +150→0, +250→1, +350→0；
+  三脉冲再加 +450→1, +550→0）；
+- 分段激励：`task f0_pulse(high_ns, period_ns);` 依次跑
+  0.3ms/1ms、0.5ms/1ms、0.1ms/1.25ms，再切 p/sta 重跑；总时长约 18ms 覆盖 6 阶段。
+
+### P12.6 exp8 顶层模板
+
+```verilog
+module W4C4_2025000000_exp8 (
+    input  wire clk,   // 6MHz, CLK0(PIN_88) 或 CLK1(PIN_89)
+    input  wire f0,    // 虫后信号, ECLK(PIN_23)
+    input  wire p,     // 0=不在边界, SW0(PIN_24)
+    input  wire sta,   // 0=安全/1=敌人, SW1(PIN_31)
+    output wire f1,    // 信虫发光, LED0(PIN_46)
+    output wire f2     // 防卫信号, LED1(PIN_50)
+);
+    W4C4_2025000000_exp8_1 u_worm (.clk(clk), .f0(f0), .f1(f1));
+    W4C4_2025000000_exp8_2 u_sentinel (.clk(clk), .f1(f1), .p(p), .sta(sta), .f2(f2));
+endmodule
+```

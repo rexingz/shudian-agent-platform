@@ -40,6 +40,14 @@ vendor/
 Thumbs.db
 desktop.ini
 
+# ---- Quartus / ModelSim 运行产物 ----
+_quartus_compile.log
+modelsim.ini
+transcript
+sim.do
+_sim.do
+wave_view.do
+
 # ---- 测试临时 ----
 tests/_ollama_zip/
 tests/_selftest/

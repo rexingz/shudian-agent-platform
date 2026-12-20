@@ -104,6 +104,25 @@ TASKS = [
         ),
     },
     {
+        "id": "exp8",
+        "title": "外星萤火虫（6MHz 同步/边沿检测/定宽与多脉冲）",
+        "module": "W4C4_2025000000_exp8",
+        "tb": "ref_exp8.v",
+        "tb_top": "ref_tb_exp8",
+        "sim_time": "10 ms",
+        "timeout": 300,
+        "requirement": (
+            "实验8：外星萤火虫。模块名 W4C4_2025000000_exp8，顶层端口：input clk（6MHz 系统时钟）、"
+            "input f0（虫后信号，1kHz 方波，高电平 0.3ms）、input p（0=不在边界/1=在边界）、"
+            "input sta（0=安全/1=敌人来犯）、output f1（信虫发光）、output f2（防卫信号）。"
+            "信虫：f1 与 f0 同频同相（f0 每个上升沿触发），高电平宽度固定 0.3ms（6MHz 下 1800 个周期），"
+            "f0 高电平 0.5ms 或 0.1ms 时 f1 仍为 0.3ms。哨虫：p=0 时变信虫，f2 跟随 f1；"
+            "p=1 时在 f1 上升沿产生防卫脉冲串：sta=0 输出双脉冲（高 0.1ms/低 0.1ms/高 0.1ms），"
+            "sta=1 输出三脉冲（高/低/高/低/高，每段 0.1ms）。6MHz 下 0.1ms=600 周期、0.3ms=1800 周期。"
+            "层次化：信虫 _1、哨虫 _2、顶层例化；生成 testbench 与 qsf。"
+        ),
+    },
+    {
         "id": "uart",
         "title": "UART 发送器 9600 8N1（真实项目）",
         "module": "uart_tx_9600",

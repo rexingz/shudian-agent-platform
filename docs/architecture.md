@@ -9,6 +9,7 @@
 │               │  ANSI 面板 / 流式 token 渲染 / 历史会话                     │
 │               ├─ 普通对话 ──► deai.agent.Engineer.stream_chat               │
 │               ├─ /agent   ──► deai.agent.Engineer.run_pipeline              │
+│               ├─ /edit    ──► deai.agent.Engineer.run_modify（修改已有工程） │
 │               ├─ /pdf     ──► deai.pdf.extract ──► 模型总结                 │
 │               └─ /compile /sim /wave ──► deai.eda ──► tools/eda            │
 └──────────────┬───────────────────────────────┬──────────────────────────────┘
@@ -27,14 +28,15 @@
 | `deai/ollama.py` | 健康检查、自动拉起 `ollama serve`（含 `OLLAMA_MODELS`）、流式 chat、模型列表/导入 |
 | `deai/tui.py` | 主循环、斜杠命令分发、流式渲染、会话持久化 |
 | `deai/skills.py` | 扫描 `skills/*/SKILL.md`、解析 frontmatter、激活/注入上下文、读 references |
-| `deai/agent.py` | ①生成 ②落盘 ③Quartus 编译 ④自动改错 ⑤ModelSim 仿真 ⑥波形 |
-| `deai/prompt.py` | 系统提示词、文件束格式、修复提示、PDF 提示 |
-| `deai/scaffold.py` | Verilog 端口解析、引脚启发式分配、qpf/qsf/sim.do 生成 |
+| `deai/agent.py` | `run_pipeline`：生成→落盘→编译→改错→评审→仿真→波形；`run_modify`：备份→按需求修改→补引脚→编译→仿真→波形 |
+| `deai/edit.py` | 修改意图识别（动词/指代/新建区分）与目标工程定位（显式路径→工程名/中文提示→当前工程） |
+| `deai/prompt.py` | 系统提示词、文件束格式、修复提示、`modify_prompt`、PDF 提示 |
+| `deai/scaffold.py` | Verilog 端口解析、引脚启发式分配、qpf/qsf/sim.do 生成、新端口补引脚、按需求重锁引脚 |
 | `deai/pdf.py` | PyMuPDF 定位与按页提取、markdown/图片导出 |
 | `deai/eda.py` | `tools/eda` 的延迟加载封装（缺失时给出可读错误） |
 | `deai/tools.py` | 模型工具调用协议（```tool JSON```），受控文件/命令/EDA/PDF 工具 |
 | `tools/eda/` | Quartus 编译与错误解析、ModelSim 仿真、纯 Python VCD 解析 + matplotlib 波形 |
-| `skills/verilog-codegen/` | 从 7 个真实实验工程蒸馏的代码生成技能 |
+| `skills/verilog-codegen/` | 从 8 个真实实验工程蒸馏的代码生成/修改技能（含 exp8 外星萤火虫） |
 | `skills/pdf-reader/` | PDF 阅读技能 + 独立 CLI 脚本 |
 
 ## 3. 数据流：一次 `/agent`
@@ -50,6 +52,22 @@
 9. `eda.modelsim_sim()`：vlog 编译 + `vsim -c` 运行 testbench → VCD/WLF
 10. 失败：日志回喂模型修复（≤2 轮）
 11. `eda.render_waveform()`：解析 VCD → matplotlib 数字波形 PNG → `workspace/outputs/<工程>/waveform.png`
+
+## 3.1 数据流：修改已有工程（`/edit` 或自然语言）
+
+1. `edit.looks_like_edit_request(text)`：识别「修改/加一个/改成/去掉…」或「对这个工程…」；
+   `edit.resolve_target(text, current, roots)` 定位工程：显式路径（引号/盘符/相对路径）→
+   文本提到的工程名（`full_adder`/`*_exp8`/中文提示「全加器」「萤火虫」）→ 当前工程；
+2. `Engineer.run_modify(requirement, project_dir)`：
+   - 读现有 `.v`/`.qsf`，**先备份**到 `workspace/projects/_backups/<工程>_<时间>/`；
+   - `modify_prompt` 给出修改要求 + 当前完整文件 + 引脚表，要求模型只输出受影响文件的完整内容
+     （`===FILE: 文件名=== … ===END===`；兼容 `// ===== 文件名 =====` 章节式输出）；
+   - 只接受工程内 `v/sv/qsf/qpf/do` 文件，拒绝目录穿越；落盘 → 清理重复模块；
+   - `scaffold.apply_requested_pins()` 按需求文字（如「en 锁到 SW3」）重锁引脚 →
+     `scaffold.add_missing_pins()` 给新增端口补引脚；
+3. 编译循环（同 `/agent`：确定性修复 + 模型改错 ≤3 轮）→ ModelSim（按实验类型选仿真时长）→ 波形；
+4. 结果面板显示：修改文件、旧版备份、Quartus/ModelSim、波形；当前工程自动切换为被改工程，
+   支持「把刚才的…再改成…」连续多轮修改。
 
 ## 4. 关键设计取舍
 

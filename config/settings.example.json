@@ -1,6 +1,6 @@
 {
   "platform_name": "数电 Agent 平台",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "model": "qwen2.5-coder:7b",
   "ollama": {
     "host": "http://127.0.0.1:11434",

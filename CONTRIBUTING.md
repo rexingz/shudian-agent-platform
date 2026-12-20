@@ -24,9 +24,19 @@ python app.py --check      :: 需要本机 Ollama/模型；没有 EDA 也能跑�
 ```bat
 python -m compileall -q deai tools app.py installer
 python tests\test_units.py
-python tests\validate_ref_tb.py     :: 需要 ModelSim；验证参考 testbench 正确
+python tests\validate_ref_tb.py     :: 需要 ModelSim；验证参考 testbench 正确（7 任务）
 python app.py --check               :: 需要 Ollama + 模型
 ```
+
+## 发布到 GitHub
+
+```bat
+git add -A && git commit -m "..." && python tools\gh_publish.py
+```
+
+- `tools/gh_publish.py` 通过 GitHub REST API 上传当前提交（适用于 `github.com` 直连受限的网络），
+  会自动用 git 凭据管理器里的 token、创建 blobs/tree/commit 并更新 `main`，随后把本地 commit 与远端同步；
+- 网络正常时也可直接 `git push origin main`。
 
 ## PR 规范
 

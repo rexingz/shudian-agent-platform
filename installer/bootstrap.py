@@ -215,7 +215,7 @@ def configure(target: Path, models_dir: Path) -> None:
         except Exception:
             data = {}
     data.setdefault("platform_name", "数电 Agent 平台")
-    data.setdefault("version", "1.0.0")
+    data.setdefault("version", "1.1.0")
     data.setdefault("model", "qwen2.5-coder:7b")
     ollama = data.setdefault("ollama", {})
     exe = ""

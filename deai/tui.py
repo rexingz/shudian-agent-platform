@@ -19,6 +19,7 @@ from prompt_toolkit.auto_suggest import AutoSuggestFromHistory
 
 from .ui import C, dwidth, err, info, ok, panel_close, panel_title, term_width, warn
 from .agent import Engineer, parse_file_bundle
+from . import edit as edit_mod
 from . import pathutil
 from .session import Session
 from .ui import StreamPrinter
@@ -36,6 +37,7 @@ COMMANDS = {
     "/pdf": "读 PDF 并总结/生成代码: /pdf <文件> [页码] [要求]（支持引号/空格/目录）",
     "/code": "生成 Verilog 工程: /code <实验要求>（说「放在桌面/某个目录」会自动建目录）",
     "/agent": "全自动: 生成→编译→改错→仿真→波形: /agent <实验要求>",
+    "/edit": "按你的要求修改已有工程（备份→模型改代码→编译→仿真→波形）: /edit <修改要求>（当前/指定工程）",
     "/compile": "Quartus 编译当前/指定工程: /compile [目录]",
     "/sim": "ModelSim 仿真并出波形: /sim [目录] [testbench]",
     "/wave": "渲染 VCD 波形: /wave <vcd文件> [png]",
@@ -161,6 +163,7 @@ class TUI:
             "/sessions": self.cmd_sessions, "/load": self.cmd_load,
             "/skill": self.cmd_skill, "/skills": self.cmd_skill,
             "/pdf": self.cmd_pdf, "/code": self.cmd_code, "/agent": self.cmd_agent,
+            "/edit": self.cmd_edit, "/modify": self.cmd_edit, "/change": self.cmd_edit,
             "/compile": self.cmd_compile, "/sim": self.cmd_sim, "/wave": self.cmd_wave,
             "/env": self.cmd_env, "/tools": self.cmd_tools, "/system": self.cmd_system,
             "/proj": self.cmd_proj, "/cd": self.cmd_cd, "/pwd": self.cmd_pwd,
@@ -207,7 +210,31 @@ class TUI:
     def _save_intent(self, text: str) -> bool:
         return bool(self.SAVE_RE.search(text))
 
+    def _project_roots(self) -> list:
+        return [self.cfg.projects_dir, self.cfg.root / "examples"]
+
     def chat(self, text: str) -> None:
+        # 0) 「按我的要求修改代码」→ 自动进入修改流程（优先于新建/保存）
+        if self.cfg.get("agent.auto_route", True) and edit_mod.looks_like_edit_request(text):
+            roots = self._project_roots()
+            target = edit_mod.resolve_target(text, self.project_dir, roots)
+            if target is not None and edit_mod.is_edit_request(text, self.project_dir, roots):
+                self._notice(f"检测到修改代码需求，进入修改流程（工程: {target.name}）")
+                self.session.add("user", "[自动修改] " + text)
+                result = self._run_edit(text, target)
+                if result:
+                    msg = (f"[自动修改工程] {result.get('project')} → {result.get('project_dir')}"
+                           f"（改动: {', '.join(result.get('changed') or []) or '无'}；"
+                           f"编译{'通过' if (result.get('compile') or {}).get('ok') else '未通过'}，"
+                           f"仿真{'通过' if (result.get('sim') or {}).get('ok') else '未通过'}）")
+                    self.session.add("assistant", msg)
+                    self.session.save(self.cfg.sessions_dir)
+                return
+            if not self._is_codegen_request(text):
+                warn("没找到要修改的工程：请在话里带上工程名/路径（如 full_adder、examples\\full_adder 或 "
+                     "D:\\...），或先 /cd <工程目录>；也可以直接说“创建一个…项目”。")
+                return
+
         # 1) 「保存/生成到桌面·目录」这类后续指令：把上一条回复里的代码落盘
         if self._save_intent(text) and not self._is_codegen_request(text):
             applied = self._apply_last_reply(text)
@@ -327,6 +354,10 @@ class TUI:
         except Exception:
             pass
         msg = f"已生成工程: {folder}（{len(files)} 个文件，{status}）"
+        try:
+            self.project_dir = folder
+        except Exception:
+            pass
         if announce:
             panel_title("工程已生成", C.BGREEN)
             print(f"{C.GRAY}目录: {folder}{C.RESET}")
@@ -692,7 +723,118 @@ class TUI:
 
         # 结果面板
         self._show_agent_result(result)
+        if result and result.get("project_dir"):
+            try:
+                self.project_dir = Path(result["project_dir"])
+            except Exception:
+                pass
         return result
+
+    # ------------------------------------------------------------ 修改已有工程
+    def cmd_edit(self, rest: str, args) -> bool:
+        if not rest:
+            warn("用法: /edit <修改要求>（先 /cd 进入工程，或要求里带工程名/路径，如 full_adder / D:\\proj）")
+            return True
+        roots = self._project_roots()
+        target = edit_mod.resolve_target(rest, self.project_dir, roots)
+        if target is None:
+            warn("没有找到要修改的工程：请在要求里带工程名/路径（如 full_adder、examples\\full_adder、"
+                 "D:\\我的项目），或先 /cd <工程目录> 进入工程。")
+            return True
+        self.session.add("user", "[/edit] " + rest)
+        result = self._run_edit(rest, target)
+        if result:
+            self.session.add("assistant", json.dumps(
+                {k: v for k, v in result.items()
+                 if k in ("ok", "project", "project_dir", "changed", "backup")},
+                ensure_ascii=False))
+            self.session.save(self.cfg.sessions_dir)
+        return True
+
+    def _run_edit(self, requirement: str, project_dir: Path) -> dict | None:
+        state: dict = {"streaming": False, "printer": None, "stats": {}}
+
+        def close_stream():
+            if state["streaming"]:
+                try:
+                    state["printer"].finish()
+                finally:
+                    panel_close("", C.BCYAN)
+                    state["streaming"] = False
+
+        def emit(kind: str, payload) -> None:
+            if kind == "token":
+                if not state["streaming"]:
+                    state["printer"] = StreamPrinter(show_spinner=False)
+                    state["streaming"] = True
+                state["printer"].feed(payload)
+                return
+            close_stream()
+            if kind == "status":
+                from .ui import clear_line
+                sys.stdout.write(f"\r{C.CYAN}⠿{C.RESET} {payload}\x1b[K\n")
+                sys.stdout.flush()
+            elif kind == "step":
+                title, detail = payload if isinstance(payload, tuple) else (payload, "")
+                panel_title(title, C.BMAGENTA)
+                if detail:
+                    print(f"{C.GRAY}{detail}{C.RESET}")
+                panel_close("", C.BMAGENTA)
+            elif kind == "stats":
+                state["stats"] = payload
+            elif kind == "warn":
+                warn(payload)
+
+        try:
+            result = self.engineer.run_modify(requirement, project_dir, emit=emit,
+                                              full_compile=True)
+        except KeyboardInterrupt:
+            print()
+            warn("已中断修改流程")
+            return None
+        except Exception as e:
+            err(f"修改流程失败: {type(e).__name__}: {e}")
+            return None
+        finally:
+            close_stream()
+        self._show_edit_result(result)
+        if result and result.get("project_dir"):
+            try:
+                self.project_dir = Path(result["project_dir"])
+            except Exception:
+                pass
+        return result
+
+    def _show_edit_result(self, result: dict) -> None:
+        from .ui import table
+        panel_title("修改结果", C.BGREEN if result.get("ok") else C.BYELLOW)
+        rows = [["工程", result.get("project", "")],
+                ["目录", result.get("project_dir", "")],
+                ["修改文件", ", ".join(result.get("changed") or []) or "（无）"],
+                ["旧版备份", result.get("backup") or "-"],
+                ["耗时", f"{result.get('elapsed', 0):.1f}s"]]
+        comp = result.get("compile") or {}
+        rows.append(["Quartus", "✔ 通过" if comp.get("ok") else "✘ 失败"])
+        sim = result.get("sim") or {}
+        if sim:
+            rows.append(["ModelSim", "✔ 通过" if sim.get("ok") else "✘ 失败"])
+        wave = result.get("waveform") or {}
+        if wave.get("png"):
+            rows.append(["波形图", wave["png"]])
+        table(["项目", "值"], rows)
+        if not result.get("ok"):
+            if result.get("error"):
+                err(str(result["error"]))
+            for e in (comp.get("errors") or [])[:5]:
+                print(f"  {C.BRED}• {e.get('file', '')}:{e.get('line', '')} {e.get('message', '')}{C.RESET}")
+            if sim and not sim.get("ok"):
+                for e in (sim.get("errors") or [])[:5]:
+                    print(f"  {C.BRED}• {e.get('file', '')}:{e.get('line', '')} {e.get('message', '')}{C.RESET}")
+        panel_close()
+        if result.get("ok"):
+            ok("修改完成并通过编译/仿真！可查看工程目录与波形图。")
+        else:
+            warn("修改流程未完全通过，可查看上方日志或再 /edit 说明要调整的地方。")
 
     def _show_agent_result(self, result: dict) -> None:
         from .ui import table
@@ -897,7 +1039,10 @@ class TUI:
             return True
         p = Path(rest.strip('"'))
         if not p.is_absolute():
-            p = self.cfg.projects_dir / rest.strip('"')
+            cands = [self.cfg.projects_dir / rest.strip('"'),
+                     self.cfg.root / "examples" / rest.strip('"'),
+                     self.project_dir / rest.strip('"')]
+            p = next((c for c in cands if c.is_dir()), cands[0])
         if p.is_dir():
             self.project_dir = p
             ok(f"当前工程目录: {p}")

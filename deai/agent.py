@@ -10,6 +10,12 @@ from pathlib import Path
 from . import eda, prompt, scaffold
 
 FILE_RE = re.compile(r"===FILE:\s*(.+?)\s*===\s*\r?\n(.*?)===END===", re.S)
+# 兼容 "// ===== full_adder.v =====" / "# ===== full_adder.qsf =====" 这种章节式文件头
+SECTION_FILE_RE = re.compile(
+    r"(?m)^[ \t]*(?://|#|--|;|\*)?[ \t]*(?:={2,}|-{3,})[ \t]*"
+    r"(?:FILE[ \t]*[:：]?[ \t]*)?"
+    r"([A-Za-z0-9_\-\.]+\.(?:v|sv|qsf|qpf|do))[ \t]*(?:={2,}|-{3,})[ \t]*$"
+)
 # 兼容模型实际会写出的多种文件头：===FILE: x.v=== / ###FILE: x.v / **FILE: x.v**
 FILE_BLOCK_RE = re.compile(
     r"^[ \t]*(?:\*\*)?[#*=]{2,}[ \t]*FILE[ \t]*:[ \t]*(.+?)[ \t]*(?:\*\*)?[ \t]*\r?\n"
@@ -47,6 +53,26 @@ def parse_file_bundle(text: str, fallback: bool = True) -> dict[str, str]:
             content = _strip_fence(m.group(2))
             if name:
                 files[name] = content
+
+    # 章节式文件头：模型有时模仿输入展示格式，把文件写成
+    #   // ===== full_adder.v =====
+    #   <内容>
+    #   // ===== full_adder_test.v =====
+    # 这里按章节拆成文件，避免整段被当成一个代码块。
+    sec_matches = list(SECTION_FILE_RE.finditer(text))
+    if sec_matches:
+        for i, m in enumerate(sec_matches):
+            name = m.group(1).strip()
+            if name in files:
+                continue
+            end = sec_matches[i + 1].start() if i + 1 < len(sec_matches) else len(text)
+            body = text[m.end():end].strip("\r\n")
+            body = re.sub(r"^\s*```[A-Za-z0-9_+\-]*[ \t]*\r?\n", "", body)
+            body = re.sub(r"\r?\n```[ \t]*$", "", body)
+            body = re.sub(r"(?m)^[ \t]*===END===[ \t]*\r?\n?", "", body)
+            body = body.strip("\r\n")
+            if body:
+                files[name] = body + "\n"
 
     # 混合格式兜底：模型可能一部分文件用 ===FILE===，另一部分用 "### 文件名.v + ```verilog"。
     # 这里把「带文件名提示的代码块」和「无名代码块」都补进来，避免漏掉顶层设计文件。
@@ -170,6 +196,7 @@ NAME_HINTS = [
     ("traffic_light", ["交通灯", "红绿灯"]),
     ("led_flow", ["流水灯", "流动灯"]),
     ("display", ["数码管", "动态扫描"]),
+    ("firefly", ["萤火虫", "外星萤火虫"]),
     ("register_file", ["寄存器堆", "寄存器文件"]),
 ]
 
@@ -429,6 +456,17 @@ class Engineer:
         # 3. Quartus 编译 + 自动修复
         step("③ Quartus 编译检查")
         self._ensure_quartus_project(project_dir, top, files)
+        top_v_gen = project_dir / f"{top}.v"
+        if top_v_gen.is_file():
+            try:
+                valid_sigs = {q["name"] for q in scaffold.parse_module_ports(
+                    top_v_gen.read_text(encoding="utf-8", errors="replace"), top) or []}
+            except Exception:
+                valid_sigs = None
+            req_pins = scaffold.apply_requested_pins(requirement, project_dir / f"{top}.qsf",
+                                                     self.cfg.pins, valid_sigs)
+            if req_pins and emit:
+                step("③.按 要求锁引脚", ", ".join(req_pins))
         comp = eda.quartus_compile(project_dir, top=top, timeout=compile_timeout,
                                    flow="compile" if full_compile else "map")
         result["compile"] = comp
@@ -507,8 +545,9 @@ class Engineer:
                 tb_file, tb_top = tb_text
         if tb_file:
             step("④ ModelSim 仿真", f"testbench {tb_file}")
+            sim_time = self._sim_run_time(requirement, files.get(tb_file, ""))
             srcs = sorted([f for f in files if f.endswith(".v")])
-            sim = eda.modelsim_sim(srcs, tb_top, project_dir, run_time="2 ms", timeout=300)
+            sim = eda.modelsim_sim(srcs, tb_top, project_dir, run_time=sim_time, timeout=300)
             result["sim"] = sim
             sim_rounds = 0
             auto_sim = 0
@@ -519,7 +558,7 @@ class Engineer:
                         auto_sim += 1
                         step("④.自动修正未声明变量", ", ".join(patched))
                         srcs = sorted([f for f in files if f.endswith(".v")])
-                        sim = eda.modelsim_sim(srcs, tb_top, project_dir, run_time="2 ms", timeout=300)
+                        sim = eda.modelsim_sim(srcs, tb_top, project_dir, run_time=sim_time, timeout=300)
                         result["sim"] = sim
                         if sim.get("ok"):
                             break
@@ -534,7 +573,7 @@ class Engineer:
                 files.update(fixes)
                 tb_file, tb_top = find_testbench(files) or (tb_file, tb_top)
                 srcs = sorted([f for f in files if f.endswith(".v")])
-                sim = eda.modelsim_sim(srcs, tb_top, project_dir, run_time="2 ms", timeout=300)
+                sim = eda.modelsim_sim(srcs, tb_top, project_dir, run_time=sim_time, timeout=300)
                 result["sim"] = sim
 
             # 仿真仍失败：用确定性 testbench 生成器兜底（保证能出波形）
@@ -546,7 +585,7 @@ class Engineer:
                     files[tb_info["file"]] = (project_dir / tb_info["file"]).read_text(encoding="utf-8")
                     tb_file, tb_top = tb_info["file"], tb_info["top"]
                     srcs = sorted([f for f in files if f.endswith(".v")])
-                    sim = eda.modelsim_sim(srcs, tb_top, project_dir, run_time="2 ms", timeout=300)
+                    sim = eda.modelsim_sim(srcs, tb_top, project_dir, run_time=sim_time, timeout=300)
                     result["sim"] = sim
 
             # 5. 波形 PNG
@@ -563,6 +602,316 @@ class Engineer:
         result["elapsed"] = time.time() - t0
         result["project_dir"] = str(project_dir)
         _ = stats
+        return result
+
+    # ------------------------------------------------------- 按用户要求修改工程
+    @staticmethod
+    def _sim_run_time(requirement: str, tb_text: str = "") -> str:
+        """按实验类型估算 ModelSim 需要跑多久（避免仿真被截断导致误判）。"""
+        r = f"{requirement}\n{tb_text}"
+        if re.search(r"萤火虫|外星|虫后|哨虫|信虫|0\.3\s*ms|0\.1\s*ms|\bf[012]\b", r):
+            return "25 ms"
+        if re.search(r"消抖|防抖|抖动|30\s*ms", r):
+            return "600 ms"
+        if re.search(r"分频|占空比|2497|497|25\s*MHz", r):
+            return "10 ms"
+        if re.search(r"扫描|数码管|动态显示|1\s*Hz|20\s*ms", r):
+            return "25 ms"
+        if re.search(r"uart|串口|波特率|9600", r, re.I):
+            return "5 ms"
+        return "2 ms"
+
+    @staticmethod
+    def _read_project_files(project_dir: Path, top: str) -> dict[str, str]:
+        out: dict[str, str] = {}
+        for p in sorted(project_dir.glob("*.v")):
+            try:
+                out[p.name] = p.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                pass
+        qsf = project_dir / f"{top}.qsf"
+        if qsf.is_file():
+            out[qsf.name] = qsf.read_text(encoding="utf-8", errors="replace")
+        return out
+
+    def _find_project_top(self, project_dir: Path) -> str | None:
+        qpfs = sorted(project_dir.glob("*.qpf"))
+        if qpfs:
+            return qpfs[0].stem
+        vfiles = {}
+        for p in sorted(project_dir.glob("*.v")):
+            try:
+                vfiles[p.name] = p.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                pass
+        return detect_top_from_files(vfiles) if vfiles else None
+
+    def _backup_project(self, project_dir: Path, top: str) -> str | None:
+        """修改前完整备份（不含构建产物），放到 workspace/projects/_backups/。"""
+        try:
+            dest = self.cfg.projects_dir / "_backups" / f"{top}_{time.strftime('%m%d_%H%M%S')}"
+            shutil.copytree(
+                project_dir, dest, dirs_exist_ok=True,
+                ignore=shutil.ignore_patterns(
+                    "db", "incremental_db", "output_files", "work", "*.wlf", "*.vcd",
+                    "*.sof", "*.qdb", "*.qws", "__pycache__", ".eda_work"))
+            return str(dest)
+        except Exception:
+            return None
+
+    @staticmethod
+    def _filter_edit_files(edits: dict[str, str]) -> dict[str, str]:
+        """修改流程只接受工程内文件（v/sv/qsf/qpf/do），拒绝绝对路径与目录穿越。"""
+        out: dict[str, str] = {}
+        for name, content in edits.items():
+            n = str(name).replace("\\", "/").strip().strip('"\'`*#= ')
+            if "/" in n or ".." in n:
+                continue
+            if not re.search(r"\.(v|sv|qsf|qpf|do)$", n, re.I):
+                continue
+            out[n] = content
+        return out
+
+    def run_modify(self, requirement: str, project_dir: str | Path, emit=None,
+                   compile_timeout: int = 600, full_compile: bool = True) -> dict:
+        """按用户要求修改已有工程：备份 → 模型改文件 → 落盘/补引脚 → 编译改错 → 仿真 → 波形。"""
+        result: dict = {"ok": False, "stage": "init", "mode": "modify", "project": None,
+                        "project_dir": None, "files": {}, "changed": [], "backup": None,
+                        "compile": None, "sim": None, "waveform": None, "rounds": 0}
+        t0 = time.time()
+
+        def status(msg):
+            if emit:
+                emit("status", msg)
+
+        def step(title, detail=""):
+            if emit:
+                emit("step", (title, detail))
+
+        proj = Path(project_dir).resolve()
+        if not proj.is_dir():
+            result["stage"] = "locate"
+            result["error"] = f"工程目录不存在: {proj}"
+            result["elapsed"] = time.time() - t0
+            return result
+        top = self._find_project_top(proj)
+        if not top:
+            result["stage"] = "locate"
+            result["error"] = f"在 {proj} 里没有找到 .qpf 或 .v 工程文件"
+            result["elapsed"] = time.time() - t0
+            return result
+        result["project"] = top
+        result["project_dir"] = str(proj)
+
+        if not self.skills.active:
+            for s in self.cfg.get("skills.default", []):
+                self.skills.activate(s)
+
+        # 1. 读当前工程 + 备份
+        step("① 读取现有工程", f"{top} · {proj}")
+        cur_files = self._read_project_files(proj, top)
+        if not any(n.endswith(".v") for n in cur_files):
+            result["stage"] = "locate"
+            result["error"] = f"工程里没有 .v 文件: {proj}"
+            result["elapsed"] = time.time() - t0
+            return result
+        backup = self._backup_project(proj, top)
+        result["backup"] = backup
+        if backup:
+            status(f"已备份旧工程到 {backup}")
+
+        design_text0 = "\n".join(c for n, c in cur_files.items() if n.endswith(".v"))
+        try:
+            ports0 = scaffold.parse_module_ports(design_text0, top) or []
+        except Exception:
+            ports0 = []
+        ctx_req = f"{requirement} {top} {' '.join(p.get('name', '') for p in ports0)}"
+        skills_ctx = (self.skills.context_for(ctx_req)
+                      if hasattr(self.skills, "context_for") else self.skills.context_text())
+        sys_prompt = prompt.system_prompt(
+            skills_ctx, self.skills.index_text(), self.cfg.model, project_dir=str(proj))
+        pins_ctx = self._pins_context()
+        files_text = "\n\n".join(f"[当前文件: {n}]\n{c}" for n, c in cur_files.items())
+
+        # 2. 模型修改
+        step("② 模型修改代码", f"要求: {requirement[:70]}")
+        user = prompt.modify_prompt(requirement, top, files_text, pins_ctx)
+        gen_text = ""
+        stats: dict = {}
+        for piece in self.stream_chat(_VirtualSession(self.cfg.model, sys_prompt), user, sys_prompt):
+            if piece.get("done"):
+                gen_text = piece.get("full", "")
+                stats = piece.get("stats", {})
+                break
+            if emit:
+                emit("token", piece["text"])
+        if emit:
+            emit("stats", stats)
+        edits = self._filter_edit_files(parse_file_bundle(gen_text, fallback=True))
+        if not edits:
+            if emit:
+                emit("status", "输出里没有可用的完整文件，要求模型按文件束格式重新输出…")
+            retry_user = (
+                "你上一次回复没有给出可应用的完整文件。请按修改要求输出需要修改/新增的文件，"
+                "严格使用：\n===FILE: 文件名===\n<完整文件内容>\n===END===\n"
+                "只输出受影响文件；若确实不需要修改，只输出 OK。"
+            )
+            retry_text = self._complete(sys_prompt, retry_user, emit)
+            edits = self._filter_edit_files(parse_file_bundle(retry_text, fallback=True))
+        if not edits:
+            result["stage"] = "modify"
+            result["error"] = "模型没有返回可应用的修改文件（可能认为无需修改）"
+            result["elapsed"] = time.time() - t0
+            return result
+
+        changed: set[str] = set(edits.keys())
+        result["changed"] = sorted(changed)
+        result["files"] = edits
+
+        # 3. 落盘 + 补引脚
+        step("③ 应用修改", ", ".join(sorted(edits)))
+        self.apply_files(proj, edits)
+        cur_files.update(edits)
+        self._cleanup_modules(proj, cur_files)
+        self._ensure_quartus_project(proj, top, cur_files)
+        top_v = proj / f"{top}.v"
+        if top_v.is_file():
+            top_text_now = top_v.read_text(encoding="utf-8", errors="replace")
+            try:
+                valid_sigs = {q["name"] for q in scaffold.parse_module_ports(top_text_now, top) or []}
+            except Exception:
+                valid_sigs = None
+            req_pins = scaffold.apply_requested_pins(requirement, proj / f"{top}.qsf",
+                                                     self.cfg.pins, valid_sigs)
+            if req_pins:
+                step("③.按 要求重锁引脚", ", ".join(req_pins))
+            added = scaffold.add_missing_pins(proj / f"{top}.qsf", top_text_now,
+                                              self.cfg.pins, top)
+            if added:
+                step("③.补 新端口引脚", ", ".join(added))
+
+        flow = "compile" if full_compile else "map"
+
+        # 4. Quartus 编译 + 自动修复
+        step("④ Quartus 编译检查")
+        comp = eda.quartus_compile(proj, top=top, timeout=compile_timeout, flow=flow)
+        result["compile"] = comp
+        rounds = 0
+        auto_rounds = 0
+        while not comp.get("ok") and rounds < 3:
+            if auto_rounds < 2:
+                patched = self._auto_patch_compile(proj, comp)
+                if patched:
+                    auto_rounds += 1
+                    step("④.自动修正端口类型", ", ".join(patched))
+                    comp = eda.quartus_compile(proj, top=top, timeout=compile_timeout, flow=flow)
+                    result["compile"] = comp
+                    if comp.get("ok"):
+                        break
+                    continue
+                if any(".qsf" in str(e.get("file", "")) or "Settings File" in str(e.get("message", ""))
+                       for e in (comp.get("errors") or [])):
+                    auto_rounds += 1
+                    step("④.自动重建 qsf（qsf 语法/引脚不合法）")
+                    qsf = proj / f"{top}.qsf"
+                    try:
+                        if qsf.exists():
+                            qsf.unlink()
+                    except Exception:
+                        pass
+                    self.scaffold_project(proj, top, list(cur_files.keys()))
+                    self._ensure_quartus_project(proj, top, cur_files)
+                    comp = eda.quartus_compile(proj, top=top, timeout=compile_timeout, flow=flow)
+                    result["compile"] = comp
+                    if comp.get("ok"):
+                        break
+                    continue
+            rounds += 1
+            result["rounds"] = rounds
+            errs = self._error_text(comp)
+            step(f"④.{rounds} 自动修复编译错误", errs.splitlines()[0][:80] if errs else "无错误文本")
+            fixes = self._filter_edit_files(
+                self._request_fix(sys_prompt, errs, rounds, 3, emit))
+            if not fixes:
+                break
+            changed.update(fixes.keys())
+            self.apply_files(proj, fixes)
+            cur_files.update(fixes)
+            self._cleanup_modules(proj, cur_files)
+            self._ensure_quartus_project(proj, top, cur_files)
+            comp = eda.quartus_compile(proj, top=top, timeout=compile_timeout, flow=flow)
+            result["compile"] = comp
+
+        # 5. ModelSim 仿真 + 波形
+        tb_file, tb_top = find_testbench(cur_files)
+        if not tb_file:
+            step("⑤ 补充 testbench")
+            tb_text = self._generate_testbench(requirement, top, cur_files, sys_prompt, emit)
+            if tb_text:
+                cur_files[tb_text[0]] = tb_text[1]
+                changed.add(tb_text[0])
+                self.apply_files(proj, {tb_text[0]: tb_text[1]})
+                tb_file, tb_top = tb_text
+        if tb_file:
+            step("⑤ ModelSim 仿真", f"testbench {tb_file}")
+            sim_time = self._sim_run_time(requirement, cur_files.get(tb_file, ""))
+            srcs = sorted([f for f in cur_files if f.endswith(".v")])
+            sim = eda.modelsim_sim(srcs, tb_top, proj, run_time=sim_time, timeout=300)
+            result["sim"] = sim
+            sim_rounds = 0
+            auto_sim = 0
+            while not sim.get("ok") and sim_rounds < 2:
+                if auto_sim < 2:
+                    patched = self._auto_patch_sim(proj, sim)
+                    if patched:
+                        auto_sim += 1
+                        step("⑤.自动修正未声明变量", ", ".join(patched))
+                        srcs = sorted([f for f in cur_files if f.endswith(".v")])
+                        sim = eda.modelsim_sim(srcs, tb_top, proj, run_time=sim_time, timeout=300)
+                        result["sim"] = sim
+                        if sim.get("ok"):
+                            break
+                        continue
+                sim_rounds += 1
+                errs = self._error_text(sim)
+                step(f"⑤.{sim_rounds} 自动修复仿真错误")
+                fixes = self._filter_edit_files(
+                    self._request_fix(sys_prompt, errs, sim_rounds, 2, emit))
+                if not fixes:
+                    break
+                changed.update(fixes.keys())
+                self.apply_files(proj, fixes)
+                cur_files.update(fixes)
+                tb_file, tb_top = find_testbench(cur_files) or (tb_file, tb_top)
+                srcs = sorted([f for f in cur_files if f.endswith(".v")])
+                sim = eda.modelsim_sim(srcs, tb_top, proj, run_time=sim_time, timeout=300)
+                result["sim"] = sim
+
+            if not sim.get("ok"):
+                step("⑤.补 生成确定性 testbench（兜底，会覆盖原 testbench）")
+                from . import tbgen
+                tb_info = tbgen.write_testbench(proj, top)
+                if tb_info:
+                    cur_files[tb_info["file"]] = (proj / tb_info["file"]).read_text(encoding="utf-8")
+                    changed.add(tb_info["file"])
+                    tb_file, tb_top = tb_info["file"], tb_info["top"]
+                    srcs = sorted([f for f in cur_files if f.endswith(".v")])
+                    sim = eda.modelsim_sim(srcs, tb_top, proj, run_time=sim_time, timeout=300)
+                    result["sim"] = sim
+
+            if sim.get("ok") and sim.get("vcd"):
+                step("⑥ 生成波形图")
+                out_png = self.cfg.outputs_dir / top / "waveform.png"
+                out_png.parent.mkdir(parents=True, exist_ok=True)
+                wave = eda.render_waveform(sim["vcd"], out_png, title=f"{tb_top} waveform")
+                result["waveform"] = wave
+
+        result["changed"] = sorted(changed)
+        result["ok"] = bool(result["compile"] and result["compile"].get("ok") and
+                            (not tb_file or (result["sim"] or {}).get("ok")))
+        result["stage"] = "done"
+        result["elapsed"] = time.time() - t0
+        result["project_dir"] = str(proj)
         return result
 
     # --------------------------------------------------------------- 子步骤
@@ -602,6 +951,8 @@ class Engineer:
             elif re.match(r"^set_global_assignment\s+-name\s+\S+\s*$", line):
                 out.append("# [platform removed empty assignment] " + line.strip())
             else:
+                # 行尾注释也去掉（如 set_location_assignment PIN_31 -to en // 注释）
+                line = re.sub(r"\s+(?://|--).*$", "", line)
                 out.append(line)
         return "\n".join(out) + "\n"
 
@@ -686,6 +1037,58 @@ class Engineer:
                 if new != text:
                     vf.write_text(new, encoding="utf-8")
                     patched.append(name)
+                    break
+        # 3) 顶层 output reg 直接连子模块输出端口 → 必须改成 wire（Error 10663）
+        for e in (comp.get("errors") or []):
+            msg = str(e.get("message", ""))
+            m = re.search(r'output or inout port "(\w+)" must be connected to a structural net expression', msg)
+            if not m:
+                continue
+            port_name = m.group(1)
+            fname = Path(str(e.get("file") or "")).name
+            candidates = [project_dir / fname] if fname else []
+            candidates += [p for p in sorted(project_dir.glob("*.v"))
+                           if p.name != fname and not p.name.endswith(("_test.v", "_tb.v"))]
+            fixed = False
+            for vf in candidates:
+                if not vf.is_file() or vf.name.endswith(("_test.v", "_tb.v")):
+                    continue
+                try:
+                    text = vf.read_text(encoding="utf-8", errors="replace")
+                except OSError:
+                    continue
+                sig = None
+                try:
+                    line_no = int(e.get("line") or 0)
+                except (TypeError, ValueError):
+                    line_no = 0
+                if line_no:
+                    lines = text.splitlines()
+                    if 1 <= line_no <= len(lines):
+                        mm = re.search(rf"\.\s*{re.escape(port_name)}\s*\(\s*([A-Za-z_]\w*)",
+                                       lines[line_no - 1])
+                        if mm:
+                            sig = mm.group(1)
+                if not sig:
+                    mm = re.search(rf"\.\s*{re.escape(port_name)}\s*\(\s*([A-Za-z_]\w*)", text)
+                    if mm:
+                        sig = mm.group(1)
+                if not sig:
+                    continue
+                # 若该信号还有过程赋值，说明是寄存器输出，不能简单改 wire
+                if re.search(rf"^\s*{re.escape(sig)}\s*(<=|=)\b", text, re.M):
+                    continue
+                new = re.sub(
+                    rf"\boutput\s+reg\s+(\[[^\]]*\]\s*)?{re.escape(sig)}\b",
+                    lambda mm: f"output wire {mm.group(1) or ''}{sig}", text)
+                new = re.sub(
+                    rf"^(\s*)reg\s+(\[[^\]]*\]\s*)?{re.escape(sig)}\s*;",
+                    lambda mm: f"{mm.group(1)}wire {mm.group(2) or ''}{sig};",
+                    new, flags=re.M)
+                if new != text:
+                    vf.write_text(new, encoding="utf-8")
+                    patched.append(f"{sig}->wire")
+                    fixed = True
                     break
         return patched
 

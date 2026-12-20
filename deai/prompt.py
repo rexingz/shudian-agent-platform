@@ -19,6 +19,7 @@ SYSTEM_BASE = """你是「数电 Agent 平台」的本地 AI 工程师助手，�
 ## 平台能力（用户可用 / 命令触发）
 - /code <要求>      生成完整 Verilog 工程文件（含 testbench 与 qsf）
 - /agent <要求>     全自动流程：生成 → Quartus 编译 → 自动改错 → ModelSim 仿真 → 波形 PNG
+- /edit <要求>      按用户要求修改已有工程（保留模块名/端口/引脚，只改受影响文件，重新编译+仿真）
 - /pdf <文件>        读取 PDF 并总结
 - /compile <目录>    对已有 Quartus 工程编译并解析错误
 - /sim <目录>        对已有工程跑 ModelSim 仿真并出波形
@@ -121,6 +122,34 @@ def fix_prompt(errors_text: str, iteration: int, max_iter: int) -> str:
         "注意：testbench 只能用 Verilog-2001 语法，不要使用 assert / SystemVerilog。\n\n"
         f"## 错误日志\n{errors_text[:12000]}\n"
     )
+
+
+def modify_prompt(requirement: str, project_name: str, files_text: str,
+                  pins_ctx: str = "") -> str:
+    """修改已有工程：给出当前完整文件 + 修改要求，模型只输出受影响的完整文件。"""
+    msg = (
+        "用户要求**修改**下面这个已有的 Verilog 工程（不是从零重写）。\n\n"
+        f"## 修改要求\n{requirement}\n\n"
+        f"## 工程名 / 顶层模块\n{project_name}\n\n"
+        "## 当前工程文件（用 [当前文件: 名字] 标注，仅供阅读，不要照抄这个格式输出）\n"
+        f"{files_text[:22000]}\n\n"
+    )
+    if pins_ctx:
+        msg += f"## 可用引脚表\n{pins_ctx}\n\n"
+    msg += (
+        "## 修改规则（重要）\n"
+        "1. 先判断改动影响哪些文件：只输出**需要修改或新增**的文件；未改动的文件不要重复输出。\n"
+        "2. 输出必须严格使用文件束格式（不要用 // ===== 文件名 =====、[当前文件: ...] 或 markdown 标题代替）：\n"
+        "   ===FILE: 文件名===\n<完整内容>\n===END===\n"
+        "3. 保持模块名、文件名、已有端口名/方向/位宽、引脚约束不变——"
+        "除非用户明确要求修改接口/端口；新增端口时必须同时更新 testbench（例化/激励）"
+        "和 .qsf（给新端口锁引脚，别与已有引脚冲突，引脚按上方引脚表选）。\n"
+        "4. 若改了行为，必须同步更新 testbench 的激励与期望值，使其仍然能验证新功能。\n"
+        "5. 全部保持可综合；testbench 只用 Verilog-2001（禁止 assert/SystemVerilog）。\n"
+        "6. 若按用户要求逐条核对后确认当前代码已经满足、无需改动，只输出一行：OK。\n"
+        "7. 不要输出解释文字；不要省略任何文件内容。\n"
+    )
+    return msg
 
 
 def pdf_prompt(text: str, filename: str, page_info: str, question: str = "") -> str:

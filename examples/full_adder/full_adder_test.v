@@ -1,82 +1,31 @@
 `timescale 1ns / 1ps
 
 module full_adder_test;
-    reg clk_in;
-    reg a;
-    reg b;
-    reg cin;
-    wire sum;
-    wire cout;
+    reg a, b, cin;
+    wire sum, cout;
+    integer errors = 0;
+    integer i;
 
     full_adder uut (
-        .clk_in(clk_in),
-        .a(a),
-        .b(b),
-        .cin(cin),
-        .sum(sum),
-        .cout(cout)
+        .a(a), .b(b), .cin(cin), .sum(sum), .cout(cout)
     );
 
     initial begin
-        // Initialize Inputs
-        clk_in = 0;
-        a = 0;
-        b = 0;
-        cin = 0;
-
-        // Wait 100 ns for global reset to finish
-        #100;
-
-        // Add stimulus here
-
-        // Test case 1: a=0, b=0, cin=0
-        a = 0; b = 0; cin = 0;
-        #10;
-        $display("a=%b, b=%b, cin=%b, sum=%b, cout=%b", a, b, cin, sum, cout);
-
-        // Test case 2: a=1, b=0, cin=0
-        a = 1; b = 0; cin = 0;
-        #10;
-        $display("a=%b, b=%b, cin=%b, sum=%b, cout=%b", a, b, cin, sum, cout);
-
-        // Test case 3: a=0, b=1, cin=0
-        a = 0; b = 1; cin = 0;
-        #10;
-        $display("a=%b, b=%b, cin=%b, sum=%b, cout=%b", a, b, cin, sum, cout);
-
-        // Test case 4: a=1, b=1, cin=0
-        a = 1; b = 1; cin = 0;
-        #10;
-        $display("a=%b, b=%b, cin=%b, sum=%b, cout=%b", a, b, cin, sum, cout);
-
-        // Test case 5: a=0, b=0, cin=1
-        a = 0; b = 0; cin = 1;
-        #10;
-        $display("a=%b, b=%b, cin=%b, sum=%b, cout=%b", a, b, cin, sum, cout);
-
-        // Test case 6: a=1, b=0, cin=1
-        a = 1; b = 0; cin = 1;
-        #10;
-        $display("a=%b, b=%b, cin=%b, sum=%b, cout=%b", a, b, cin, sum, cout);
-
-        // Test case 7: a=0, b=1, cin=1
-        a = 0; b = 1; cin = 1;
-        #10;
-        $display("a=%b, b=%b, cin=%b, sum=%b, cout=%b", a, b, cin, sum, cout);
-
-        // Test case 8: a=1, b=1, cin=1
-        a = 1; b = 1; cin = 1;
-        #10;
-        $display("a=%b, b=%b, cin=%b, sum=%b, cout=%b", a, b, cin, sum, cout);
-
-        // Finish simulation
-        #100;
-        $finish;
+        errors = 0;
+        // 遍历全部 8 组输入，与全加器真值表比对
+        for (i = 0; i < 8; i = i + 1) begin
+            {a, b, cin} = i[2:0];
+            #10;
+            if (sum !== (a ^ b ^ cin) || cout !== ((a & b) | (cin & (a ^ b)))) begin
+                errors = errors + 1;
+                $display("FAIL: a=%b b=%b cin=%b -> sum=%b cout=%b", a, b, cin, sum, cout);
+            end
+            else begin
+                $display("PASS: a=%b b=%b cin=%b -> sum=%b cout=%b", a, b, cin, sum, cout);
+            end
+        end
+        if (errors == 1'b0) $display("TEST PASSED");
+        else $display("TEST FAILED (errors=%0d)", errors);
+        #20 $finish;
     end
-
-    always @(posedge clk_in) begin
-        // Clock generation
-        clk_in <= ~clk_in;
-    end
-
 endmodule

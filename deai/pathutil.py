@@ -108,13 +108,24 @@ def resolve_file(path_str: str, suffix: str = ".pdf", search_roots: list[Path] |
     return None, searched
 
 
+def _home() -> Path:
+    """用户主目录（Windows 优先 USERPROFILE，跨平台回退 Path.home()）。"""
+    env = os.environ.get("USERPROFILE")
+    if env:
+        try:
+            return Path(os.path.expandvars(env))
+        except Exception:
+            pass
+    return Path.home()
+
+
 def detect_output_dir(text: str) -> Path | None:
     """从自然语言里识别输出目录：桌面 / 盘符路径。"""
     if not text:
         return None
     if re.search(r"(桌面|desktop)", text, re.I):
         try:
-            return Path(os.path.expandvars(r"%USERPROFILE%")) / "Desktop"
+            return _home() / "Desktop"
         except Exception:
             return None
     m = re.search(r"([A-Za-z]:[\\/][^\s，。；;、）)】\]\"']*)", text)
@@ -146,7 +157,7 @@ def detect_output_dir(text: str) -> Path | None:
 def default_search_roots(project_root: Path) -> list[Path]:
     roots = [Path.cwd(), project_root, project_root / "workspace"]
     for sub in ("Desktop", "Downloads", "Documents"):
-        roots.append(Path(os.path.expandvars(r"%USERPROFILE%")) / sub)
+        roots.append(_home() / sub)
     seen, out = set(), []
     for r in roots:
         try:

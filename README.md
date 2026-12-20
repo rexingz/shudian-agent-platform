@@ -29,7 +29,8 @@ Verilog 工程（RTL + testbench + qsf），自动调用 Quartus 编译、ModelS
 | **TUI 对话** | 流式回答、代码块高亮、会话历史、斜杠补全；无 GUI 依赖 |
 | **本地千问代码模型** | Qwen2.5-Coder-7B-Instruct（Ollama，8GB 显存可跑 Q4） |
 | **自然语言 Agent** | “编写/创建/做一个…项目，放在桌面” → 自动生成完整工程目录 |
-| **代码生成技能** | 从 7 个真实 Quartus 实验蒸馏：要求→端口表→RTL→testbench→qsf→自检 |
+| **按需求修改代码** | `/edit <要求>` 或直接说“把刚才的全加器加上使能端” → 备份旧版→改文件→补引脚→编译→仿真（支持连续多轮修改） |
+| **代码生成技能** | 从 8 个真实 Quartus 实验蒸馏：要求→端口表→RTL→testbench→qsf→自检（含新增 exp8 外星萤火虫） |
 | **PDF 阅读技能** | PyMuPDF 按页提取；支持 `/pdf "路径.pdf" 读取这篇生成代码` |
 | **Quartus 自动编译** | `quartus_sh --flow compile` + `.qmsg` 错误解析 + 自动改错（≤3 轮） |
 | **ModelSim 自动仿真** | `vlog + vsim -c` → VCD/WLF → 数字波形 PNG |
@@ -100,6 +101,23 @@ python app.py --check
 做一个 UART 发送器 9600 8N1
 ```
 
+让 Agent **按你的要求改代码**（自动定位当前/指定工程，改完重新编译+仿真，旧版自动备份）：
+
+```
+把刚才的全加器加上使能端 en（en=0 时输出清零），更新 testbench，en 锁到 SW3
+修改 full_adder，把输出改成低有效
+给这个工程加一个复位信号 rst（低有效），并更新 testbench 和 qsf
+```
+
+```
+修改 workspace\_edit_cli\full_adder：把使能端 en 改成低有效，同步更新 testbench
+/edit 把计数器改成 0~9 循环      # /edit 作用于当前工程（先用 /cd 或生成后自动成为当前工程）
+```
+
+> 修改流程：`workspace/projects/_backups/<工程>_<时间>/` 备份旧版 → 模型只输出受影响文件 →
+> 自动补新端口引脚（按引脚表/需求里写的 SW/LED 重锁）→ Quartus → ModelSim → 波形；
+> 支持连续多轮修改（“把刚才的…再改成…”）。
+
 PDF 转代码：
 
 ```
@@ -111,6 +129,7 @@ PDF 转代码：
 | 命令 | 说明 |
 |---|---|
 | `/agent <要求>` | 全自动：生成→编译→改错→仿真→波形 |
+| `/edit <要求>` | 修改当前/指定工程：备份→模型改代码→补引脚→编译→仿真→波形（别名 `/modify`） |
 | `/code <要求>` | 只生成工程文件 |
 | `/pdf <文件> [页码] [要求]` | 读 PDF（支持引号/空格/中文/目录）并总结或转代码 |
 | `/compile [目录]` / `/sim [目录]` / `/wave <vcd>` | 手动编译 / 仿真 / 渲染波形 |
@@ -123,11 +142,12 @@ PDF 转代码：
 
 ```
 ┌──────────────────────── TUI（prompt_toolkit + ANSI）────────────────────────┐
-│  deai/tui.py：对话 / 自然语言路由 / 斜杠命令 / 会话历史 / 流式渲染          │
-│     ├── deai/agent.py     生成→落盘→Quartus→改错→评审→ModelSim→波形        │
-│     ├── deai/skills.py    技能加载 + 按需求检索（SKILL.md / references）     │
-│     ├── deai/pdf.py       PDF 提取（PyMuPDF）                                │
-│     └── deai/scaffold.py  端口解析 + qpf/qsf/sim.do 生成                    │
+│  deai/tui.py：对话 / 自然语言路由（生成·修改） / 斜杠命令 / 会话历史 / 流式渲染 │
+│     ├── deai/agent.py     run_pipeline 生成；run_modify 修改；编译改错→仿真→波形  │
+│     ├── deai/edit.py      修改意图识别 + 目标工程定位（路径/工程名/当前工程）        │
+│     ├── deai/skills.py    技能加载 + 按需求检索（SKILL.md / references）             │
+│     ├── deai/pdf.py       PDF 提取（PyMuPDF）                                        │
+│     └── deai/scaffold.py  端口解析 + qpf/qsf/sim.do 生成 + 新端口补引脚              │
 └───────────────┬───────────────────────────────┬─────────────────────────────┘
                 │ HTTP localhost                │ subprocess
                 ▼                               ▼
@@ -138,7 +158,9 @@ PDF 转代码：
 关键设计：
 - **技能即上下文**：技能是 Markdown，按需求检索注入，小模型无需 RAG 框架；
 - **编译器闭环**：Quartus/ModelSim 错误回喂模型 + 确定性修复（reg/wire 冲突、qsf 语法、
-  器件型号、下划线断言、未声明变量…），修不好再用按端口生成的兜底 testbench；
+  器件型号、下划线断言、未声明变量、顶层 output reg 连子模块输出…），修不好再用按端口生成的兜底 testbench；
+- **修改模式**：`/edit` 或自然语言修改 → 先备份到 `_backups/`，只改受影响文件，保留模块名/端口/引脚，
+  新端口自动补引脚并按需求文字（SW3/LED2 等）重锁；改完重新编译+仿真+出波形，可连续多轮改；
 - **模型可替换**：`/model` 可切换任意本地 Ollama 模型。
 
 更细的说明见 `docs/architecture.md`、`docs/eda.md`、`docs/model.md`。
@@ -147,14 +169,16 @@ PDF 转代码：
 
 ### verilog-codegen
 
-从 7 个真实 Quartus 工程（七段译码、数据选择器、层次化顶层、十进制可逆计数器、
-可控分频器、动态扫描、按键消抖 FSM）蒸馏而来：
+从 8 个真实 Quartus 工程蒸馏而来（含 2026 新增的 **exp8 外星萤火虫**）：
 
 - `SKILL.md`：读要求 → 端口/时序拆解 → 命名 → 选模板 → 可综合 RTL → testbench → qsf → 自检；
-- `references/projects.md`：7 个项目「要求→端口→写法→坑」；
-- `references/patterns.md`：11 组可抄模板；
-- `references/checklist.md`：提交前自检清单；
+- `references/projects.md`：8 个项目「要求→端口→写法→坑」；
+- `references/patterns.md`：P1~P12 模板（含 P12 边沿检测 + 0.3ms/0.1ms 定宽脉冲 + 双/三脉冲序列）；
+- `references/checklist.md`：提交前自检清单（含 exp8 专项检查点）；
 - `references/real-projects.md`：UART 发送/接收、动态扫描、消抖等真实项目模板。
+
+exp8 覆盖：6MHz 时钟换算（0.1ms=600、0.3ms=1800、0.5ms=3000 周期）、两级同步 + 上升沿检测、
+f1 固定 0.3ms 重触发、哨虫 p/sta 与双脉冲/三脉冲序列、ECLK(PIN_23)、CLK0/CLK1 6MHz 引脚、6 阶段 testbench。
 
 ### pdf-reader
 
@@ -179,33 +203,37 @@ python tools\eda\selftest.py --quartus   :: 再加 Quartus 全编译
 
 ## 模型能力与边界
 
-用独立参考 testbench（先由 golden 设计验证）对 6 类任务打分：
+用独立参考 testbench（先由 golden 设计验证）对 7 类任务打分：
 
 | 任务 | 编译 | 接口 | 功能 |
 |---|---|---|---|
 | 2选1 选择器 / 可逆计数器 / 分频器 / UART 发送器 | ✔ | ✔ | ✔ |
 | 3 位动态扫描显示 | ✔ | ✔ | ✘（位选/编码理解错） |
 | 按键消抖 FSM + 计数器 | ✔ | ✔ | ✘（时钟路由/极性） |
+| exp8 外星萤火虫（新） | ✘ | ✔ | ✘（7B 生成子模块重复驱动同一 reg、哨虫漏接 f1，超出自动修复范围） |
 
-**功能 4/6，编译 6/6，接口 6/6**。结论：7B + 本平台适合课程实验与小模块的全自动流程，
-复杂多约束项目仍需人工 review；换 Q5 量化或更大模型可提升上限。详见 `docs/capability-eval.md`。
+**功能 4/7，编译 6/7，接口 7/7**。结论：7B + 本平台适合课程实验与小模块的全自动流程，
+复杂多约束项目（如 exp8 的双模块定时/多脉冲序列）仍需人工 review 或更强模型；
+技能已把 exp8 的完整模板与坑写进去，配合 `/edit` 可以「先自动生成、再按你的要求逐轮改」。
+详见 `docs/capability-eval.md`。
 
 复现：
 
 ```bat
-python tests\validate_ref_tb.py      :: 先验证评测 testbench 正确（golden 设计）
-python tests\eval_capability.py      :: 跑 6 任务评测
+python tests\validate_ref_tb.py      :: 先验证评测 testbench 正确（golden 设计，7 任务）
+python tests\eval_capability.py      :: 跑 7 任务评测（含 exp8）
+python tests\eval_capability.py exp8 :: 只跑 exp8
 ```
 
 ## 目录结构
 
 ```
 ├── app.py                  # 入口
-├── deai/                   # 平台核心
+├── deai/                   # 平台核心（edit.py = 修改意图/目标定位）
 ├── skills/                 # 技能（verilog-codegen / pdf-reader）
 ├── tools/                  # 模型下载器、EDA 自动化、安装器构建
 ├── installer/              # 一键安装器逻辑
-├── tests/                  # 单元测试、参考 TB、golden 设计、能力评测
+├── tests/                  # 单元测试、参考 TB、golden 设计（含 exp8）、能力评测
 ├── docs/                   # 架构 / 模型 / EDA / 技能 / 评测
 ├── examples/full_adder/    # 平台一句话生成的示例工程
 ├── config/                 # settings.example.json、pins.json、models.json
