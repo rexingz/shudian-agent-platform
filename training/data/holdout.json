@@ -1,0 +1,21 @@
+{
+  "held_out_tasks": [
+    "exp6",
+    "uart"
+  ],
+  "seen_tasks": [
+    "exp1",
+    "exp2",
+    "exp3",
+    "exp4",
+    "exp5",
+    "exp7",
+    "exp8",
+    "full_adder"
+  ],
+  "edit_tasks": [
+    "edit_full_adder_en",
+    "edit_mux2_en"
+  ],
+  "note": "生成任务要求均含学号 2025000000；exp2/4/5/7/8 的其中一条措辞取自 tests/eval_capability.py 的评测要求（in-distribution）；exp6/uart 不参与训练，用于观察微调后的泛化边界。"
+}

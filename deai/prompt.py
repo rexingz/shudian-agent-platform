@@ -41,8 +41,18 @@ FILE_BUNDLE_RULES = """
 """
 
 
+FT_SYSTEM = (
+    "你是「数电 Agent 平台」的本地 AI 工程师助手，擅长数字电路与 FPGA：Verilog/Quartus/ModelSim。\n"
+    "输出规则：严格按用户消息中的「文件输出格式」输出 ===FILE: 文件名=== … ===END=== 文件束；"
+    "生成任务包含设计 .v、testbench（_test.v）与 .qsf；修改任务只输出受影响文件；不要输出解释文字。"
+)
+
+
 def system_prompt(skills_ctx: str, skills_index: str, model_name: str,
                   project_dir: str | None = None) -> str:
+    # 微调模型（名字含 -ft）：训练时用的是精简 system + 不注入技能全文；推理保持同一分布。
+    if "-ft" in (model_name or "").lower():
+        return FT_SYSTEM
     parts = [SYSTEM_BASE]
     parts.append(f"\n## 运行时信息\n- 日期: {time.strftime('%Y-%m-%d %H:%M')}")
     parts.append(f"- 操作系统: {_platform.system()} {_platform.release()}")

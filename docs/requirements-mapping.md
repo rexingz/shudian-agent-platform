@@ -23,6 +23,8 @@
 | 17 | 新增「Agent 根据要求修改代码」功能 | 自然语言修改路由（修改/加/改/去掉/给这个工程… / 指代当前工程 / 显式路径 / 工程名/中文提示）+ `/edit`（别名 `/modify`）：备份旧版→只改受影响文件→按需求重锁引脚/补新端口引脚→编译改错→仿真→波形；支持连续多轮修改；`tests/test_units.py` 30 项通过 | ✔ | `deai/edit.py`、`deai/agent.py::run_modify`、`deai/prompt.py::modify_prompt`、`deai/tui.py::cmd_edit` |
 | 18 | 整理项目并发布到 GitHub | 脱敏（学号/用户名）→ 仓库规范化（README/LICENSE/CHANGELOG/CONTRIBUTING/CI/.gitignore/requirements/示例/截图/单元测试）→ 本地 git 初始化 → 上传 `rexingz/shudian-agent-platform`；Release v1.0.0（首个版本）、v1.1.0（exp8 + 修改功能，附新安装包）；**89 文件**；GitHub Actions CI（编译 + 30 项单测） | ✔ | https://github.com/rexingz/shudian-agent-platform |
 
+| 19 | 后训练/微调验证（小规模） | 1.5B 4-bit QLoRA（28 条课程数据）：训练→合并→Ollama 导入→7 任务评测；记录负结果与原因；定位并修复文档中 `attention_mask` 导致的显存超卖（6.8GB→4.23GB）；产出 `training/`（数据/曲线/指标/脚本/报告）与 `-ft` 精简 system 分支 | ✔（负结果） | `training/`、`deai/prompt.py::FT_SYSTEM`、`deai/agent.py`(评审门控) |
+
 ## 实测证据（本机，2026-12-07 初测；2026-12-20 补充 exp8 与修改功能）
 
 | 项 | 结果 |
@@ -37,6 +39,7 @@
 | 修改功能（`run_modify` 直测） | 全加器增加高有效 en：改动 `full_adder.v/_test.v/.qsf`，en 按“锁到 SW3”重锁 PIN_33，Quartus ✔ / ModelSim ✔（TEST PASSED）/ 波形 PNG ✔，旧版备份 `_backups/full_adder_*`（约 47s） |
 | 修改功能（TUI 自然语言连续两轮） | “修改 `workspace\_edit_cli\full_adder`：使能改低有效”→“把刚才的全加器改成高有效使能”：目标定位正确、未误改 examples、两轮均编译/仿真通过、最终 en 高有效 |
 | 修改意图路由单测 | `tests/test_units.py` **30 项全过**：路径/工程名/中文提示/当前工程/新建 vs 修改/上下文生成 |
+| 后训练验证（1.5B QLoRA） | 28 条×4 epoch（56 步、531s、峰值 4.23GB，无异常）；train loss 0.81→0.088；LM loss 训练内 0.61→0.13、留出 0.75→0.52；7 任务：基座 3/7 → 微调 0/7（匹配 system+关评审仍 0/7；完整 system 也 0/7）→ 结论：小规模 SFT 不划算，仅作工具链验证与负结果记录 |
 | GitHub 仓库 | 83 文件、2 提交、tag/Release v1.0.0、安装包资产 63.3MB；本机 `github.com` 直连受限，经 REST API 上传并校验 |
 
 ## 补充说明

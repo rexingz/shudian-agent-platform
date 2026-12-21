@@ -1,0 +1,88 @@
+{
+  "model": "qwen-coder-1.5b-ft:latest",
+  "results": [
+    {
+      "id": "exp2",
+      "title": "2选1数据选择器（组合逻辑）",
+      "module": "W4C4_2025000000_exp2",
+      "compile_ok": true,
+      "interface_ok": true,
+      "semantic_ok": false,
+      "pipeline_ok": false,
+      "reason": "ruth table exp=1 got=0 # FAIL: mux2 truth table exp=1 got=0 # FAIL: mux2 truth table exp=0 got=1 # TEST FAILED: 4 errors # ** Note: $finish    : ref_exp2.v(31) #    Time: 100 ns  Iteration: 0  Instance: /ref_tb_exp2 # End time: 19:36:08 on Dec 21,2026, Elapsed time: 0:00:00 # Errors: 0, Warnings: 0 ",
+      "elapsed": 56.7,
+      "vcd": "D:\\数电agent平台\\workspace\\eval\\exp2\\wave.vcd"
+    },
+    {
+      "id": "exp4",
+      "title": "十进制可逆计数器（时序+边界）",
+      "module": "W4C4_2025000000_exp4",
+      "compile_ok": false,
+      "interface_ok": false,
+      "semantic_ok": false,
+      "pipeline_ok": false,
+      "reason": "设计中未找到模块 W4C4_2025000000_exp4",
+      "elapsed": 0.0
+    },
+    {
+      "id": "exp5",
+      "title": "可控分频器（占空比/常数计算）",
+      "module": "W4C4_2025000000_exp5",
+      "compile_ok": false,
+      "interface_ok": true,
+      "semantic_ok": false,
+      "pipeline_ok": false,
+      "reason": "(vlog-13069) ref_exp5.v(3): near \"module\": syntax error, unexpected module.; compiler reported 4 error(s); [vlog exited with code 2]",
+      "elapsed": 59.9,
+      "vcd": null
+    },
+    {
+      "id": "exp6",
+      "title": "3位动态扫描显示（层次化）",
+      "module": "W4C4_2025000000_exp6",
+      "compile_ok": false,
+      "interface_ok": false,
+      "semantic_ok": false,
+      "pipeline_ok": false,
+      "reason": "设计中未找到模块 W4C4_2025000000_exp6",
+      "elapsed": 0.0
+    },
+    {
+      "id": "exp7",
+      "title": "按键消抖 FSM + 计数器（状态机）",
+      "module": "W4C4_2025000000_exp7",
+      "compile_ok": true,
+      "interface_ok": true,
+      "semantic_ok": false,
+      "pipeline_ok": false,
+      "reason": "W4C4_2025000000_exp7.v(7): (vlog-2730) Undefined variable: 'upd'.; W4C4_2025000000_exp7.v(9): (vlog-2730) Undefined variable: 'clr'.; W4C4_2025000000_exp7.v(12): (vlog-2730) Undefined variable: 'load'.",
+      "elapsed": 34.7,
+      "vcd": null
+    },
+    {
+      "id": "exp8",
+      "title": "外星萤火虫（6MHz 同步/边沿检测/定宽与多脉冲）",
+      "module": "W4C4_2025000000_exp8",
+      "compile_ok": false,
+      "interface_ok": false,
+      "semantic_ok": false,
+      "pipeline_ok": false,
+      "reason": "设计中未找到模块 W4C4_2025000000_exp8",
+      "elapsed": 0.0
+    },
+    {
+      "id": "uart",
+      "title": "UART 发送器 9600 8N1（真实项目）",
+      "module": "uart_tx_9600",
+      "compile_ok": true,
+      "interface_ok": true,
+      "semantic_ok": false,
+      "pipeline_ok": true,
+      "reason": "ot=1 # FAIL: uart data bit LSB-first exp=1 got=0 # FAIL: uart data bit LSB-first exp=1 got=0 # TEST FAILED: 4 errors # ** Note: $finish    : ref_uart.v(78) #    Time: 1095983 ns  Iteration: 0  Instance: /ref_tb_uart # End time: 19:39:00 on Dec 21,2026, Elapsed time: 0:00:01 # Errors: 0, Warnings: 0 ",
+      "elapsed": 53.6,
+      "vcd": "D:\\数电agent平台\\workspace\\eval\\uart\\wave.vcd"
+    }
+  ],
+  "score": 0,
+  "total": 7
+}

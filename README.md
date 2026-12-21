@@ -215,7 +215,8 @@ python tools\eda\selftest.py --quartus   :: 再加 Quartus 全编译
 **功能 4/7，编译 6/7，接口 7/7**。结论：7B + 本平台适合课程实验与小模块的全自动流程，
 复杂多约束项目（如 exp8 的双模块定时/多脉冲序列）仍需人工 review 或更强模型；
 技能已把 exp8 的完整模板与坑写进去，配合 `/edit` 可以「先自动生成、再按你的要求逐轮改」。
-详见 `docs/capability-eval.md`。
+详见 `docs/capability-eval.md`。另做了 1.5B 小规模后训练验证（见 `training/README.md`）：基座 3/7 → 微调 0/7，
+结论是 28 条数据 + 1.5B 的 SFT 不划算，保留作工具链验证与负结果记录。
 
 复现：
 
@@ -224,6 +225,23 @@ python tests\validate_ref_tb.py      :: 先验证评测 testbench 正确（golde
 python tests\eval_capability.py      :: 跑 7 任务评测（含 exp8）
 python tests\eval_capability.py exp8 :: 只跑 exp8
 ```
+
+## 后训练 / 微调实验（1.5B 小规模验证，2026-12-21）
+
+用课程数据（28 条：exp1/2/3/4/5/7/8 + full_adder + 2 个修改样例；exp6/uart 留出）做了一次 **QLoRA 小规模验证**，
+完整流程与数据在 [`training/`](training/README.md)：
+
+- 训练：Qwen2.5-Coder-1.5B-Instruct 4-bit QLoRA，28×4 epoch（56 步，531s），train loss **0.8067 → 0.0880**，峰值显存 4.23GB（8GB 卡可跑）；
+- 合并/导入：LoRA 合并为 3.09GB safetensors → Ollama `qwen-coder-1.5b-ft:latest`（F16）；
+- 评测（7 任务、参考 TB）：基座 1.5B **3/7**（exp4/exp5/uart）→ 微调 **0/7**；LM loss 训练内 0.61→0.13、留出 0.75→0.52；
+- 结论：**28 条数据 + 1.5B 的 SFT 未能提升端到端通过率，反而退化/串题**；`qwen-coder-1.5b-ft` 仅作实验产物，**不推荐设为默认模型**。
+  原因：数据太少/过拟合、训练（精简 system）与推理（技能全文）分布不一致、评审/修复 prompt 不在训练分布、1.5B 容量与灾难性遗忘；
+- 附带修复：定位到 2D `attention_mask` 触发 SDPA math 路径 → 长序列显存 6.8GB 超卖（前两次机器异常的触发点），
+  改为「不传 mask + hidden 分块 lm_head + checkpoint + 显存上限」后峰值 4.23GB、稳定完成；
+  对 `-ft` 模型自动切精简 system 并关闭评审轮（默认 7B 行为不变）；
+- 数据/曲线/指标/复现命令：`training/README.md`、`training/data/`、`training/eval/`。
+
+![微调损失曲线](docs/images/finetune_loss_1.5b.png)
 
 ## 目录结构
 
@@ -234,6 +252,7 @@ python tests\eval_capability.py exp8 :: 只跑 exp8
 ├── tools/                  # 模型下载器、EDA 自动化、安装器构建
 ├── installer/              # 一键安装器逻辑
 ├── tests/                  # 单元测试、参考 TB、golden 设计（含 exp8）、能力评测
+├── training/               # 后训练实验（数据/训练/合并/导入/评测；模型权重不入库）
 ├── docs/                   # 架构 / 模型 / EDA / 技能 / 评测
 ├── examples/full_adder/    # 平台一句话生成的示例工程
 ├── config/                 # settings.example.json、pins.json、models.json

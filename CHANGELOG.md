@@ -1,5 +1,18 @@
 # Changelog
 
+## 训练实验（2026-12-21，未发版）
+
+### 新增
+- `training/`：28 条课程 SFT 数据（`data/sft_train.jsonl` + 统计/样例/划分）、`train_qlora.py`（4-bit QLoRA；hidden 分块 lm_head + checkpoint；无 attention_mask；进程显存上限；runbook）、`merge_adapter.py`、`import_ollama.py`、`plot_loss.py`、`eval_compare.py`、`eval_lm_loss.py`、`README.md`（完整实验报告）。
+- 可选的 `-ft` 模型分支：`deai/prompt.py::FT_SYSTEM` 精简 system（与训练一致）；`run_pipeline` 对 `-ft` 关闭评审轮；默认 7B 行为不变。
+
+### 修复
+- 训练显存超卖：2D all-ones `attention_mask` 触发 SDPA math 路径，seq 4627 峰值 6.8GB/free 0；去掉 mask + hidden 分块 lm_head + checkpoint 后降到 4.23GB（前两次机器异常的触发点；minidump 仍需管理员分析）。
+- Ollama 导入 Modelfile 模板 `{{ - range }}` 语法错误；`eval_lm_loss` 数据键/显存问题；`plot_loss` 标题动态读取 epoch。
+
+### 结果
+- 1.5B 基座 3/7 → 微调 0/7；LM loss 训练内 0.61→0.13、留出 0.75→0.52；结论：28 条数据小规模 SFT 不划算，仅作工具链验证与负结果记录。
+
 ## v1.1.0 (2026-12-20)
 
 ### 新增

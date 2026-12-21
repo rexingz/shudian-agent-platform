@@ -85,3 +85,22 @@ python tests\validate_ref_tb.py      :: 先验证参考 TB 正确（golden 设�
 python tests\eval_capability.py      :: 跑 7 任务评测（含 exp8）
 python tests\eval_capability.py exp6 exp7 exp8   :: 只跑指定任务
 ```
+
+## 6. 小规模后训练验证（Qwen2.5-Coder-1.5B · QLoRA，2026-12-21）
+
+完整报告见 [`training/README.md`](../training/README.md)。用 28 条课程数据（exp1/2/3/4/5/7/8 + full_adder + 2 个修改样例；exp6/uart 留出）做 4-bit QLoRA：
+
+| 指标 | 基座 1.5B | 微调 1.5B（匹配 system） | 微调 1.5B + 平台完整 system |
+|---|---|---|---|
+| 7 任务功能正确 | **3/7** | **0/7** | 0/7 |
+| 编译 / 接口 | 5/7 / 7/7 | 4/7 / 7/7 | 3/7 / 4/7 |
+| LM loss（训练内 4 条） | 0.6081 | **0.1298** | — |
+| LM loss（留出 2 条） | 0.7498 | **0.5176** | — |
+
+- 训练：train loss 0.8067→0.0880（56 步、531s、峰值显存 4.23GB，8GB 卡可跑；修复 attention_mask 显存问题后稳定）。
+- 结论：**工具链跑通，但 28 条 + 1.5B 的 SFT 未提升端到端通过率，反而退化/串题**（exp2 被写成 32 位加法器、exp4 出现未声明信号、exp8/uart 端口错、基座能过的 exp4/5/uart 丢失）。
+- 原因：数据太少/过拟合；训练精简 system 与推理技能全文不匹配；评审/修复 prompt 不在训练分布；1.5B 容量与灾难性遗忘。
+- 工程收获：定位并修复了 2D `attention_mask` → 4D → SDPA math → 长序列显存超卖（6.8GB，前两次机器异常的最可能触发点），
+  改为无 mask + hidden 分块 lm_head + checkpoint + 显存上限（峰值 4.23GB）。
+- 建议：默认组合仍是 `qwen2.5-coder:7b` + 技能 + `/edit`；`qwen-coder-1.5b-ft` 仅作实验产物，不推荐使用。
+  真要微调 7B 需 200–500+ 条含 review/fix 轨迹的数据 + ≥16GB 显存（或把样本拆短）+ 匹配推理的 system prompt。

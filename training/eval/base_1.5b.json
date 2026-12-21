@@ -1,0 +1,91 @@
+{
+  "model": "qwen2.5-coder:1.5b",
+  "results": [
+    {
+      "id": "exp2",
+      "title": "2选1数据选择器（组合逻辑）",
+      "module": "W4C4_2025000000_exp2",
+      "compile_ok": true,
+      "interface_ok": true,
+      "semantic_ok": false,
+      "pipeline_ok": true,
+      "reason": "(vsim-3389) ref_exp2.v(8): Port 'a' not found in the connected module (1st connection).; (vsim-3389) ref_exp2.v(8): Port 'b' not found in the connected module (2nd connection).; (vsim-3389) ref_exp2.v(8): Port 'y' not found in the connected module (4th connection).",
+      "elapsed": 75.9,
+      "vcd": null
+    },
+    {
+      "id": "exp4",
+      "title": "十进制可逆计数器（时序+边界）",
+      "module": "W4C4_2025000000_exp4",
+      "compile_ok": true,
+      "interface_ok": true,
+      "semantic_ok": true,
+      "pipeline_ok": true,
+      "reason": "",
+      "elapsed": 32.9,
+      "vcd": "D:\\数电agent平台\\workspace\\eval\\exp4\\wave.vcd"
+    },
+    {
+      "id": "exp5",
+      "title": "可控分频器（占空比/常数计算）",
+      "module": "W4C4_2025000000_exp5",
+      "compile_ok": true,
+      "interface_ok": true,
+      "semantic_ok": true,
+      "pipeline_ok": true,
+      "reason": "",
+      "elapsed": 25.5,
+      "vcd": "D:\\数电agent平台\\workspace\\eval\\exp5\\wave.vcd"
+    },
+    {
+      "id": "exp6",
+      "title": "3位动态扫描显示（层次化）",
+      "module": "W4C4_2025000000_exp6",
+      "compile_ok": true,
+      "interface_ok": true,
+      "semantic_ok": false,
+      "pipeline_ok": true,
+      "reason": "(vsim-3389) ref_exp6.v(10): Port 'clk' not found in the connected module (1st connection).; (vsim-3389) ref_exp6.v(10): Port 'seg' not found in the connected module (2nd connection).; (vsim-3389) ref_exp6.v(10): Port 'a' not found in the connected module (3rd connection).",
+      "elapsed": 105.9,
+      "vcd": null
+    },
+    {
+      "id": "exp7",
+      "title": "按键消抖 FSM + 计数器（状态机）",
+      "module": "W4C4_2025000000_exp7",
+      "compile_ok": false,
+      "interface_ok": true,
+      "semantic_ok": false,
+      "pipeline_ok": false,
+      "reason": "(vsim-3389) ref_exp7.v(10): Port 'sw' not found in the connected module (2nd connection).; (vsim-3389) ref_exp7.v(10): Port 'clk_out' not found in the connected module (7th connection).; (vsim-3365) ref_exp7.v(10): Too many port connections. Expected 7, found 9.",
+      "elapsed": 99.5,
+      "vcd": null
+    },
+    {
+      "id": "exp8",
+      "title": "外星萤火虫（6MHz 同步/边沿检测/定宽与多脉冲）",
+      "module": "W4C4_2025000000_exp8",
+      "compile_ok": false,
+      "interface_ok": true,
+      "semantic_ok": false,
+      "pipeline_ok": false,
+      "reason": "compiler reported 1 error(s); [vlog exited with code 2]",
+      "elapsed": 118.4,
+      "vcd": null
+    },
+    {
+      "id": "uart",
+      "title": "UART 发送器 9600 8N1（真实项目）",
+      "module": "uart_tx_9600",
+      "compile_ok": true,
+      "interface_ok": true,
+      "semantic_ok": true,
+      "pipeline_ok": true,
+      "reason": "",
+      "elapsed": 57.0,
+      "vcd": "D:\\数电agent平台\\workspace\\eval\\uart\\wave.vcd"
+    }
+  ],
+  "score": 3,
+  "total": 7
+}

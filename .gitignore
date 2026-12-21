@@ -48,6 +48,10 @@ sim.do
 _sim.do
 wave_view.do
 
+# ---- 微调产物（权重/适配器/Modelfile 不提交；数据、loss 日志、曲线、eval 结果提交）----
+training/outputs/adapter*/
+training/outputs/Modelfile.ft
+
 # ---- 测试临时 ----
 tests/_ollama_zip/
 tests/_selftest/

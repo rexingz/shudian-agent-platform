@@ -1,0 +1,234 @@
+{
+  "n": 28,
+  "max_total": 4627,
+  "min_total": 1824,
+  "median_total": 2690,
+  "max_prompt": 1510,
+  "max_answer": 3246,
+  "samples": [
+    {
+      "id": "gen_exp7_v0",
+      "task": "exp7",
+      "kind": "generate",
+      "total": 4627,
+      "prompt": 1381,
+      "answer": 3246
+    },
+    {
+      "id": "gen_exp8_v0",
+      "task": "exp8",
+      "kind": "generate",
+      "total": 4585,
+      "prompt": 1510,
+      "answer": 3075
+    },
+    {
+      "id": "gen_exp7_v1",
+      "task": "exp7",
+      "kind": "generate",
+      "total": 4565,
+      "prompt": 1319,
+      "answer": 3246
+    },
+    {
+      "id": "gen_exp7_v2",
+      "task": "exp7",
+      "kind": "generate",
+      "total": 4498,
+      "prompt": 1252,
+      "answer": 3246
+    },
+    {
+      "id": "gen_exp8_v1",
+      "task": "exp8",
+      "kind": "generate",
+      "total": 4395,
+      "prompt": 1320,
+      "answer": 3075
+    },
+    {
+      "id": "gen_exp8_v2",
+      "task": "exp8",
+      "kind": "generate",
+      "total": 4330,
+      "prompt": 1255,
+      "answer": 3075
+    },
+    {
+      "id": "gen_exp3_v0",
+      "task": "exp3",
+      "kind": "generate",
+      "total": 3067,
+      "prompt": 1327,
+      "answer": 1740
+    },
+    {
+      "id": "gen_exp3_v1",
+      "task": "exp3",
+      "kind": "generate",
+      "total": 3007,
+      "prompt": 1267,
+      "answer": 1740
+    },
+    {
+      "id": "gen_exp3_v2",
+      "task": "exp3",
+      "kind": "generate",
+      "total": 2988,
+      "prompt": 1248,
+      "answer": 1740
+    },
+    {
+      "id": "gen_exp4_v0",
+      "task": "exp4",
+      "kind": "generate",
+      "total": 2821,
+      "prompt": 1338,
+      "answer": 1483
+    },
+    {
+      "id": "gen_exp4_v1",
+      "task": "exp4",
+      "kind": "generate",
+      "total": 2799,
+      "prompt": 1316,
+      "answer": 1483
+    },
+    {
+      "id": "gen_exp4_v2",
+      "task": "exp4",
+      "kind": "generate",
+      "total": 2726,
+      "prompt": 1243,
+      "answer": 1483
+    },
+    {
+      "id": "gen_exp5_v0",
+      "task": "exp5",
+      "kind": "generate",
+      "total": 2692,
+      "prompt": 1270,
+      "answer": 1422
+    },
+    {
+      "id": "gen_exp5_v1",
+      "task": "exp5",
+      "kind": "generate",
+      "total": 2690,
+      "prompt": 1268,
+      "answer": 1422
+    },
+    {
+      "id": "gen_exp1_v0",
+      "task": "exp1",
+      "kind": "generate",
+      "total": 2683,
+      "prompt": 1297,
+      "answer": 1386
+    },
+    {
+      "id": "gen_exp1_v1",
+      "task": "exp1",
+      "kind": "generate",
+      "total": 2663,
+      "prompt": 1277,
+      "answer": 1386
+    },
+    {
+      "id": "gen_exp5_v2",
+      "task": "exp5",
+      "kind": "generate",
+      "total": 2661,
+      "prompt": 1239,
+      "answer": 1422
+    },
+    {
+      "id": "gen_exp1_v2",
+      "task": "exp1",
+      "kind": "generate",
+      "total": 2623,
+      "prompt": 1237,
+      "answer": 1386
+    },
+    {
+      "id": "edit_full_adder_en_v0",
+      "task": "edit_full_adder_en",
+      "kind": "modify",
+      "total": 2186,
+      "prompt": 1487,
+      "answer": 699
+    },
+    {
+      "id": "edit_full_adder_en_v1",
+      "task": "edit_full_adder_en",
+      "kind": "modify",
+      "total": 2126,
+      "prompt": 1427,
+      "answer": 699
+    },
+    {
+      "id": "gen_exp2_v1",
+      "task": "exp2",
+      "kind": "generate",
+      "total": 1964,
+      "prompt": 1253,
+      "answer": 711
+    },
+    {
+      "id": "gen_exp2_v0",
+      "task": "exp2",
+      "kind": "generate",
+      "total": 1955,
+      "prompt": 1244,
+      "answer": 711
+    },
+    {
+      "id": "gen_exp2_v2",
+      "task": "exp2",
+      "kind": "generate",
+      "total": 1942,
+      "prompt": 1231,
+      "answer": 711
+    },
+    {
+      "id": "edit_mux2_en_v0",
+      "task": "edit_mux2_en",
+      "kind": "modify",
+      "total": 1909,
+      "prompt": 1321,
+      "answer": 588
+    },
+    {
+      "id": "edit_mux2_en_v1",
+      "task": "edit_mux2_en",
+      "kind": "modify",
+      "total": 1874,
+      "prompt": 1286,
+      "answer": 588
+    },
+    {
+      "id": "gen_full_adder_v0",
+      "task": "full_adder",
+      "kind": "generate",
+      "total": 1866,
+      "prompt": 1234,
+      "answer": 632
+    },
+    {
+      "id": "gen_full_adder_v1",
+      "task": "full_adder",
+      "kind": "generate",
+      "total": 1831,
+      "prompt": 1199,
+      "answer": 632
+    },
+    {
+      "id": "gen_full_adder_v2",
+      "task": "full_adder",
+      "kind": "generate",
+      "total": 1824,
+      "prompt": 1192,
+      "answer": 632
+    }
+  ]
+}

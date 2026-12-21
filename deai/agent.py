@@ -518,7 +518,9 @@ class Engineer:
             result["compile"] = comp
 
         # 3.5 需求一致性评审（一次），修语义偏差
-        if self.cfg.get("generation.review", True):
+        # 微调模型（-ft）：训练数据只含「生成/修改」prompt，评审 prompt 不在训练分布内，
+        # 实测 1.5B FT 在评审轮会把正确生成改坏（如 exp2 被改成 clk/rst_n/q=42），故对 -ft 关闭评审。
+        if self.cfg.get("generation.review", True) and "-ft" not in str(self.cfg.model).lower():
             step("③.复 需求一致性评审")
             design_text = "\n\n".join(
                 f"// ===== {n} =====\n{c}" for n, c in files.items() if n.endswith(".v"))

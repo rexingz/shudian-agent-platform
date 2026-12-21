@@ -1,0 +1,18 @@
+{
+  "base": {
+    "gen_exp4_v0": 0.685,
+    "gen_exp5_v1": 1.008,
+    "gen_exp8_v0": 0.6543,
+    "edit_full_adder_en_v0": 0.0852,
+    "heldout_exp6": 0.8458,
+    "heldout_uart": 0.6538
+  },
+  "ft": {
+    "gen_exp4_v0": 0.0868,
+    "gen_exp5_v1": 0.1997,
+    "gen_exp8_v0": 0.2306,
+    "edit_full_adder_en_v0": 0.0022,
+    "heldout_exp6": 0.7178,
+    "heldout_uart": 0.3174
+  }
+}
