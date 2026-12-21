@@ -61,3 +61,20 @@ python training\build_dataset.py      :: 重新生成 sft_train.jsonl / holdout.
 
 > 注：`build_dataset.py` 会读取 `tests/ref_design`、`examples/full_adder` 与本地 `D:\design\mywork\lab\demo\code1..code8`；
 > 数据文件本身已随仓库提交，不需要 demo 目录也能直接训练。
+
+## 扩充集 v2（2026-12-21 晚，282 → 205 条）
+
+`sft_train_v2.jsonl`（默认不改变第一轮 28 条实验；训练时用 `--data training\data\sft_train_v2.jsonl`）：
+
+| 来源 | 许可 | 候选 | 验证后保留 | 说明 |
+|---|---|---|---|---|
+| 课程原始 | 本仓库 | 28 | 28 | 原 `sft_train.jsonl`；exp6/uart 仍留出 |
+| 课程学号变体 | 本仓库 | 48 | 48 | 24 条生成 × 学号 2025000001/2025000002 |
+| VerilogEval v2 spec→RTL | MIT | 156 | **91** | 英文 prompt 作需求；`RefModule`→`TopModule`；平台 tbgen TB + scaffold qsf |
+| RTLLM v2.0 | MIT | 50 | **38** | 英文 description 作需求；原始 TB 改名；scaffold qsf |
+| 合计 | — | 282 | **205** | 外部样本经 Quartus 18.1 编译 + ModelSim 10.5b vlog 双重验证 |
+
+- 文件：`sft_train_v2.jsonl`（合并集）、`course_aug.jsonl`、`external_rtl.jsonl`、`external_validation.json`（逐条验证结果）、`stats_v2.json`、`holdout_v2.json`；
+- 来源/许可/转换/验证/未采用候选：`EXTERNAL_SOURCES.md`；
+- 外部数据为英文需求，qsf 引脚由平台 scaffold 启发式生成（非真实板级）；VerilogEval 的 TB 是平台 tbgen 生成（非原 harness）；RTLLM 保留原 TB；
+- 旧 28 条统计（`stats.json`）不变；v2 的 token 统计见 `stats_v2.json`（min 1309 / median 1831 / max 4627；≤2048 有 180 条、≤2816 有 242 条）。

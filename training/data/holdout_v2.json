@@ -1,0 +1,28 @@
+{
+  "held_out_tasks": [
+    "exp6",
+    "uart"
+  ],
+  "seen_tasks": [
+    "exp1",
+    "exp2",
+    "exp3",
+    "exp4",
+    "exp5",
+    "exp7",
+    "exp8",
+    "full_adder"
+  ],
+  "note": "sft_train_v2 = 原课程 28 条（含 seen 要求原文）+ 课程学号变体 48 + VerilogEval v2 + RTLLM v2.0；exp6/uart 的评测题不加入训练；外部题与平台 7 任务不重叠。",
+  "seen_eval_tasks": [
+    "exp2",
+    "exp4",
+    "exp5",
+    "exp7",
+    "exp8"
+  ],
+  "heldout_eval_tasks": [
+    "exp6",
+    "uart"
+  ]
+}

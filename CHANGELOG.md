@@ -13,6 +13,11 @@
 ### 结果
 - 1.5B 基座 3/7 → 微调 0/7；LM loss 训练内 0.61→0.13、留出 0.75→0.52；结论：28 条数据小规模 SFT 不划算，仅作工具链验证与负结果记录。
 
+### 数据扩充（2026-12-21 晚）
+- 新增 `training/data/sft_train_v2.jsonl`（205 条：课程 28 + 学号变体 48 + VerilogEval v2 156→91 + RTLLM v2.0 50→38）、`EXTERNAL_SOURCES.md`、`stats_v2.json`；新增 `fetch_external.py`、`build_expanded.py`、`validate_external.py`（Quartus 18.1 + ModelSim 10.5b 逐条验证，清单 `external_validation.json`）。
+- `train_qlora.py` 帮助细化 `--max-len`/`--grad-accum`（micro-batch 固定=1，显存由序列长度决定）；实测 `--max-len 2048` 冒烟峰值 3.19GB。
+- 说明：纯 Quartus 工程公开数据少；采用 MIT RTL 数据 + 平台 qsf/tb 转换 + Quartus 实测筛选；外部题英文需求、qsf 引脚为启发式；第二轮尚未重训。
+
 ## v1.1.0 (2026-12-20)
 
 ### 新增

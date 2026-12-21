@@ -1,0 +1,44 @@
+{
+  "total": 205,
+  "by_source": {
+    "course": 28,
+    "course_aug": 48,
+    "verilogeval_v2": 91,
+    "rtllm_v2.0": 38
+  },
+  "by_split": {
+    "train": 76,
+    "external": 129
+  },
+  "tokens": {
+    "min": 1309,
+    "median": 1874,
+    "max": 4627
+  },
+  "max_len": 4864,
+  "validation_filter": "training\\data\\external_validation.json",
+  "sources": {
+    "verilogeval_v2": {
+      "url": "https://huggingface.co/datasets/dakies/nvlabs-verilogeval-v2-spec-to-rtl",
+      "license": "MIT",
+      "converted": 91,
+      "skipped": []
+    },
+    "rtllm_v2.0": {
+      "url": "https://github.com/hkust-zhiyao/RTLLM",
+      "license": "MIT",
+      "converted": 38,
+      "skipped": []
+    },
+    "course_aug": {
+      "alt_ids": [
+        "2025000001",
+        "2025000002"
+      ],
+      "converted": 48
+    },
+    "course": {
+      "converted": 28
+    }
+  }
+}

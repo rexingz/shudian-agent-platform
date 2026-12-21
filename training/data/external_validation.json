@@ -1,0 +1,2891 @@
+{
+ "generated_at": "2026-12-21 20:42:07",
+ "tools": {
+  "quartus": "D:\\quartus\\quartus\\bin64\\quartus_sh.exe",
+  "modelsim": "D:\\quartus\\modelsim_ase\\win32aloem"
+ },
+ "summary": {
+  "verilogeval_v2": {
+   "total": 156,
+   "both_ok": 91,
+   "design_ok": 91,
+   "tb_ok": 102
+  },
+  "rtllm_v2.0": {
+   "total": 50,
+   "both_ok": 38,
+   "design_ok": 38,
+   "tb_ok": 45
+  }
+ },
+ "samples": {
+  "ext_ve_Prob001_zero": {
+   "id": "ext_ve_Prob001_zero",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 20.3
+  },
+  "ext_ve_Prob002_m2014_q4i": {
+   "id": "ext_ve_Prob002_m2014_q4i",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 20.3
+  },
+  "ext_ve_Prob003_step_one": {
+   "id": "ext_ve_Prob003_step_one",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 20.3
+  },
+  "ext_ve_Prob005_notgate": {
+   "id": "ext_ve_Prob005_notgate",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 20.3
+  },
+  "ext_ve_Prob006_vectorr": {
+   "id": "ext_ve_Prob006_vectorr",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 20.4
+  },
+  "ext_ve_Prob004_vector2": {
+   "id": "ext_ve_Prob004_vector2",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 20.4
+  },
+  "ext_ve_Prob008_m2014_q4h": {
+   "id": "ext_ve_Prob008_m2014_q4h",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.3
+  },
+  "ext_ve_Prob007_wire": {
+   "id": "ext_ve_Prob007_wire",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.6
+  },
+  "ext_ve_Prob010_mt2015_q4a": {
+   "id": "ext_ve_Prob010_mt2015_q4a",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.8
+  },
+  "ext_ve_Prob009_popcount3": {
+   "id": "ext_ve_Prob009_popcount3",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.9
+  },
+  "ext_ve_Prob012_xnorgate": {
+   "id": "ext_ve_Prob012_xnorgate",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.8
+  },
+  "ext_ve_Prob011_norgate": {
+   "id": "ext_ve_Prob011_norgate",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.9
+  },
+  "ext_ve_Prob013_m2014_q4e": {
+   "id": "ext_ve_Prob013_m2014_q4e",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10161): Verilog HDL error at TopModule.v(5): object \"logic\" is not declared. Verify the object name is correct. If the name is correct, declare the object. File: C",
+    "Error (10219): Verilog HDL Continuous Assignment error at TopModule.v(7): object \"out\" on left-hand side of assignment must have a net type File: C:/Users/29404/Documents"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(4): near \"out\": syntax error, unexpected IDENTIFIER, expecting ')'."
+   ],
+   "quartus_s": 10.2
+  },
+  "ext_ve_Prob017_mux2to1v": {
+   "id": "ext_ve_Prob017_mux2to1v",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (169281): There are 201 IO input pads in the design, but only 92 IO input pad locations available on the device.",
+    "Error (169282): There are 100 IO output pads in the design, but only 85 IO output pad locations available on the device."
+   ],
+   "vlog_errors": [],
+   "quartus_s": 14.1
+  },
+  "ext_ve_Prob018_mux256to1": {
+   "id": "ext_ve_Prob018_mux256to1",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (169281): There are 264 IO input pads in the design, but only 92 IO input pad locations available on the device.",
+    "Error (171000): Can't fit design in device"
+   ],
+   "vlog_errors": [],
+   "quartus_s": 14.3
+  },
+  "ext_ve_Prob019_m2014_q4f": {
+   "id": "ext_ve_Prob019_m2014_q4f",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10161): Verilog HDL error at TopModule.v(5): object \"logic\" is not declared. Verify the object name is correct. If the name is correct, declare the object. File: C",
+    "Error (10219): Verilog HDL Continuous Assignment error at TopModule.v(7): object \"out\" on left-hand side of assignment must have a net type File: C:/Users/29404/Documents"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(4): near \"out\": syntax error, unexpected IDENTIFIER, expecting ')'."
+   ],
+   "quartus_s": 9.0
+  },
+  "ext_ve_Prob014_andgate": {
+   "id": "ext_ve_Prob014_andgate",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.1
+  },
+  "ext_ve_Prob015_vector1": {
+   "id": "ext_ve_Prob015_vector1",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.8
+  },
+  "ext_ve_Prob016_m2014_q4j": {
+   "id": "ext_ve_Prob016_m2014_q4j",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.7
+  },
+  "ext_ve_Prob023_vector100r": {
+   "id": "ext_ve_Prob023_vector100r",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(7) near text: \"for\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before or ",
+    "Error (10112): Ignored design unit \"TopModule\" at TopModule.v(1) due to previous errors File: C:/Users/29404/Documents/deepseek-harness/default-workspace/_val_tmp/ext_ve_"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(7): near \"for\": syntax error, unexpected for.",
+    "** Error: TopModule.v(6): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.7
+  },
+  "ext_ve_Prob021_mux256to1v": {
+   "id": "ext_ve_Prob021_mux256to1v",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (169281): There are 1032 IO input pads in the design, but only 92 IO input pad locations available on the device.",
+    "Error (171000): Can't fit design in device"
+   ],
+   "vlog_errors": [],
+   "quartus_s": 14.2
+  },
+  "ext_ve_Prob020_mt2015_eq2": {
+   "id": "ext_ve_Prob020_mt2015_eq2",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.2
+  },
+  "ext_ve_Prob022_mux2to1": {
+   "id": "ext_ve_Prob022_mux2to1",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.2
+  },
+  "ext_ve_Prob024_hadd": {
+   "id": "ext_ve_Prob024_hadd",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.0
+  },
+  "ext_ve_Prob025_reduction": {
+   "id": "ext_ve_Prob025_reduction",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.1
+  },
+  "ext_ve_Prob028_m2014_q4a": {
+   "id": "ext_ve_Prob028_m2014_q4a",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10161): Verilog HDL error at TopModule.v(5): object \"logic\" is not declared. Verify the object name is correct. If the name is correct, declare the object. File: C",
+    "Error: Quartus Prime Analysis & Synthesis was unsuccessful. 1 error, 1 warning"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(4): near \"q\": syntax error, unexpected IDENTIFIER, expecting ')'."
+   ],
+   "quartus_s": 10.2
+  },
+  "ext_ve_Prob029_m2014_q4g": {
+   "id": "ext_ve_Prob029_m2014_q4g",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10161): Verilog HDL error at TopModule.v(6): object \"logic\" is not declared. Verify the object name is correct. If the name is correct, declare the object. File: C",
+    "Error (10219): Verilog HDL Continuous Assignment error at TopModule.v(8): object \"out\" on left-hand side of assignment must have a net type File: C:/Users/29404/Documents"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(5): near \"out\": syntax error, unexpected IDENTIFIER, expecting ')'."
+   ],
+   "quartus_s": 9.9
+  },
+  "ext_ve_Prob026_alwaysblock1": {
+   "id": "ext_ve_Prob026_alwaysblock1",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.9
+  },
+  "ext_ve_Prob027_fadd": {
+   "id": "ext_ve_Prob027_fadd",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.9
+  },
+  "ext_ve_Prob030_popcount255": {
+   "id": "ext_ve_Prob030_popcount255",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(6) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before o",
+    "Error (10170): Verilog HDL syntax error at TopModule.v(8) near text: \"<\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before or at"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(6): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(6): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.2
+  },
+  "ext_ve_Prob031_dff": {
+   "id": "ext_ve_Prob031_dff",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.8
+  },
+  "ext_ve_Prob032_vector0": {
+   "id": "ext_ve_Prob032_vector0",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.6
+  },
+  "ext_ve_Prob033_ece241_2014_q1c": {
+   "id": "ext_ve_Prob033_ece241_2014_q1c",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.0
+  },
+  "ext_ve_Prob034_dff8": {
+   "id": "ext_ve_Prob034_dff8",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.0
+  },
+  "ext_ve_Prob036_ringer": {
+   "id": "ext_ve_Prob036_ringer",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.0
+  },
+  "ext_ve_Prob035_count1to10": {
+   "id": "ext_ve_Prob035_count1to10",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.7
+  },
+  "ext_ve_Prob037_review2015_count1k": {
+   "id": "ext_ve_Prob037_review2015_count1k",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.9
+  },
+  "ext_ve_Prob038_count15": {
+   "id": "ext_ve_Prob038_count15",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.8
+  },
+  "ext_ve_Prob039_always_if": {
+   "id": "ext_ve_Prob039_always_if",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.6
+  },
+  "ext_ve_Prob040_count10": {
+   "id": "ext_ve_Prob040_count10",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.1
+  },
+  "ext_ve_Prob042_vector4": {
+   "id": "ext_ve_Prob042_vector4",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.8
+  },
+  "ext_ve_Prob041_dff8r": {
+   "id": "ext_ve_Prob041_dff8r",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.2
+  },
+  "ext_ve_Prob043_vector5": {
+   "id": "ext_ve_Prob043_vector5",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.5
+  },
+  "ext_ve_Prob048_m2014_q4c": {
+   "id": "ext_ve_Prob048_m2014_q4c",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10161): Verilog HDL error at TopModule.v(6): object \"logic\" is not declared. Verify the object name is correct. If the name is correct, declare the object. File: C",
+    "Error: Quartus Prime Analysis & Synthesis was unsuccessful. 1 error, 1 warning"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(5): near \"q\": syntax error, unexpected IDENTIFIER, expecting ')'."
+   ],
+   "quartus_s": 10.2
+  },
+  "ext_ve_Prob044_vectorgates": {
+   "id": "ext_ve_Prob044_vectorgates",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.8
+  },
+  "ext_ve_Prob045_edgedetect2": {
+   "id": "ext_ve_Prob045_edgedetect2",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.4
+  },
+  "ext_ve_Prob046_dff8p": {
+   "id": "ext_ve_Prob046_dff8p",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.7
+  },
+  "ext_ve_Prob049_m2014_q4b": {
+   "id": "ext_ve_Prob049_m2014_q4b",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10161): Verilog HDL error at TopModule.v(6): object \"logic\" is not declared. Verify the object name is correct. If the name is correct, declare the object. File: C",
+    "Error: Quartus Prime Analysis & Synthesis was unsuccessful. 1 error, 1 warning"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(5): near \"q\": syntax error, unexpected IDENTIFIER, expecting ')'."
+   ],
+   "quartus_s": 9.3
+  },
+  "ext_ve_Prob047_dff8ar": {
+   "id": "ext_ve_Prob047_dff8ar",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.3
+  },
+  "ext_ve_Prob053_m2014_q4d": {
+   "id": "ext_ve_Prob053_m2014_q4d",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10161): Verilog HDL error at TopModule.v(5): object \"logic\" is not declared. Verify the object name is correct. If the name is correct, declare the object. File: C",
+    "Error: Quartus Prime Analysis & Synthesis was unsuccessful. 1 error, 1 warning"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(4): near \"out\": syntax error, unexpected IDENTIFIER, expecting ')'."
+   ],
+   "quartus_s": 10.3
+  },
+  "ext_ve_Prob050_kmap1": {
+   "id": "ext_ve_Prob050_kmap1",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.4
+  },
+  "ext_ve_Prob055_conditional": {
+   "id": "ext_ve_Prob055_conditional",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(9) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before o",
+    "Error (10112): Ignored design unit \"TopModule\" at TopModule.v(1) due to previous errors File: C:/Users/29404/Documents/deepseek-harness/default-workspace/_val_tmp/ext_ve_"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(9): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(9): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.0
+  },
+  "ext_ve_Prob052_gates100": {
+   "id": "ext_ve_Prob052_gates100",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (169281): There are 100 IO input pads in the design, but only 92 IO input pad locations available on the device.",
+    "Error (171000): Can't fit design in device"
+   ],
+   "vlog_errors": [],
+   "quartus_s": 12.8
+  },
+  "ext_ve_Prob051_gates4": {
+   "id": "ext_ve_Prob051_gates4",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.8
+  },
+  "ext_ve_Prob054_edgedetect": {
+   "id": "ext_ve_Prob054_edgedetect",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.7
+  },
+  "ext_ve_Prob060_m2014_q4k": {
+   "id": "ext_ve_Prob060_m2014_q4k",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (10839): Verilog HDL error at TopModule.v(11): '0 is a SystemVerilog feature File: C:/Users/29404/Documents/deepseek-harness/default-workspace/_val_tmp/ext_ve_Prob0",
+    "Error (10112): Ignored design unit \"TopModule\" at TopModule.v(1) due to previous errors File: C:/Users/29404/Documents/deepseek-harness/default-workspace/_val_tmp/ext_ve_"
+   ],
+   "vlog_errors": [],
+   "quartus_s": 10.7
+  },
+  "ext_ve_Prob057_kmap2": {
+   "id": "ext_ve_Prob057_kmap2",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.9
+  },
+  "ext_ve_Prob056_ece241_2013_q7": {
+   "id": "ext_ve_Prob056_ece241_2013_q7",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.2
+  },
+  "ext_ve_Prob058_alwaysblock2": {
+   "id": "ext_ve_Prob058_alwaysblock2",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.8
+  },
+  "ext_ve_Prob059_wire4": {
+   "id": "ext_ve_Prob059_wire4",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.9
+  },
+  "ext_ve_Prob062_bugs_mux2": {
+   "id": "ext_ve_Prob062_bugs_mux2",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10219): Verilog HDL Continuous Assignment error at TopModule.v(9): object \"out\" on left-hand side of assignment must have a net type File: C:/Users/29404/Documents",
+    "Error: Quartus Prime Analysis & Synthesis was unsuccessful. 1 error, 1 warning"
+   ],
+   "vlog_errors": [
+    "** Error: TopModule.v(9): Register is illegal in left-hand side of continuous assignment"
+   ],
+   "quartus_s": 9.2
+  },
+  "ext_ve_Prob061_2014_q4a": {
+   "id": "ext_ve_Prob061_2014_q4a",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.2
+  },
+  "ext_ve_Prob066_edgecapture": {
+   "id": "ext_ve_Prob066_edgecapture",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (10839): Verilog HDL error at TopModule.v(13): '0 is a SystemVerilog feature File: C:/Users/29404/Documents/deepseek-harness/default-workspace/_val_tmp/ext_ve_Prob0",
+    "Error (10112): Ignored design unit \"TopModule\" at TopModule.v(1) due to previous errors File: C:/Users/29404/Documents/deepseek-harness/default-workspace/_val_tmp/ext_ve_"
+   ],
+   "vlog_errors": [],
+   "quartus_s": 10.2
+  },
+  "ext_ve_Prob068_countbcd": {
+   "id": "ext_ve_Prob068_countbcd",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(11) near text: \"i\";  expecting \"=\". Check for and fix any syntax errors that appear immediately before or at the sp",
+    "Error (10170): Verilog HDL syntax error at TopModule.v(14) near text: \")\";  expecting \".\", or an identifier. Check for and fix any syntax errors that appear immediately b"
+   ],
+   "vlog_errors": [
+    "** Error: TopModule.v(11): (vlog-2730) Undefined variable: 'int'.",
+    "** Error: (vlog-13069) TopModule.v(11): near \"i\": syntax error, unexpected IDENTIFIER."
+   ],
+   "quartus_s": 9.9
+  },
+  "ext_ve_Prob065_7420": {
+   "id": "ext_ve_Prob065_7420",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.8
+  },
+  "ext_ve_Prob064_vector3": {
+   "id": "ext_ve_Prob064_vector3",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.1
+  },
+  "ext_ve_Prob063_review2015_shiftcount": {
+   "id": "ext_ve_Prob063_review2015_shiftcount",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.3
+  },
+  "ext_ve_Prob067_countslow": {
+   "id": "ext_ve_Prob067_countslow",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.7
+  },
+  "ext_ve_Prob069_truthtable1": {
+   "id": "ext_ve_Prob069_truthtable1",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.8
+  },
+  "ext_ve_Prob070_ece241_2013_q2": {
+   "id": "ext_ve_Prob070_ece241_2013_q2",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.9
+  },
+  "ext_ve_Prob071_always_casez": {
+   "id": "ext_ve_Prob071_always_casez",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.2
+  },
+  "ext_ve_Prob072_thermostat": {
+   "id": "ext_ve_Prob072_thermostat",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.2
+  },
+  "ext_ve_Prob073_dff16e": {
+   "id": "ext_ve_Prob073_dff16e",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.5
+  },
+  "ext_ve_Prob075_counter_2bc": {
+   "id": "ext_ve_Prob075_counter_2bc",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10161): Verilog HDL error at TopModule.v(7): object \"logic\" is not declared. Verify the object name is correct. If the name is correct, declare the object. File: C",
+    "Error: Quartus Prime Analysis & Synthesis was unsuccessful. 1 error, 1 warning"
+   ],
+   "vlog_errors": [
+    "** Error: TopModule.v(6): 'Port' must not be declared to be an array: logic.",
+    "** Error: (vlog-13069) TopModule.v(6): near \"state\": syntax error, unexpected IDENTIFIER, expecting ')'."
+   ],
+   "quartus_s": 9.5
+  },
+  "ext_ve_Prob074_ece241_2014_q4": {
+   "id": "ext_ve_Prob074_ece241_2014_q4",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.0
+  },
+  "ext_ve_Prob079_fsm3onehot": {
+   "id": "ext_ve_Prob079_fsm3onehot",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10219): Verilog HDL Continuous Assignment error at TopModule.v(10): object \"next_state\" on left-hand side of assignment must have a net type File: C:/Users/29404/D",
+    "Error (10219): Verilog HDL Continuous Assignment error at TopModule.v(11): object \"next_state\" on left-hand side of assignment must have a net type File: C:/Users/29404/D"
+   ],
+   "vlog_errors": [
+    "** Error: TopModule.v(10): Register is illegal in left-hand side of continuous assignment",
+    "** Error: TopModule.v(11): Register is illegal in left-hand side of continuous assignment"
+   ],
+   "quartus_s": 10.7
+  },
+  "ext_ve_Prob080_timer": {
+   "id": "ext_ve_Prob080_timer",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10161): Verilog HDL error at TopModule.v(8): object \"logic\" is not declared. Verify the object name is correct. If the name is correct, declare the object. File: C",
+    "Error: Quartus Prime Analysis & Synthesis was unsuccessful. 1 error, 1 warning"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(8): near \"[\": syntax error, unexpected '['.",
+    "** Error: TopModule.v(8): (vlog-13205) Syntax error found in the scope following 'logic'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.3
+  },
+  "ext_ve_Prob076_always_case": {
+   "id": "ext_ve_Prob076_always_case",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.3
+  },
+  "ext_ve_Prob077_wire_decl": {
+   "id": "ext_ve_Prob077_wire_decl",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.4
+  },
+  "ext_ve_Prob078_dualedge": {
+   "id": "ext_ve_Prob078_dualedge",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.8
+  },
+  "ext_ve_Prob082_lfsr32": {
+   "id": "ext_ve_Prob082_lfsr32",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(11) near text: \"^\";  expecting \"<=\", or \"=\". Check for and fix any syntax errors that appear immediately before or ",
+    "Error (10170): Verilog HDL syntax error at TopModule.v(11) near text: \";\";  expecting \"<=\", or \"=\". Check for and fix any syntax errors that appear immediately before or "
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(7): near \"[\": syntax error, unexpected '['.",
+    "** Error: TopModule.v(7): (vlog-13205) Syntax error found in the scope following 'logic'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.0
+  },
+  "ext_ve_Prob081_7458": {
+   "id": "ext_ve_Prob081_7458",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.7
+  },
+  "ext_ve_Prob084_ece241_2013_q12": {
+   "id": "ext_ve_Prob084_ece241_2013_q12",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10219): Verilog HDL Continuous Assignment error at TopModule.v(17): object \"Z\" on left-hand side of assignment must have a net type File: C:/Users/29404/Documents/",
+    "Error: Quartus Prime Analysis & Synthesis was unsuccessful. 1 error, 1 warning"
+   ],
+   "vlog_errors": [
+    "** Error: TopModule.v(17): Register is illegal in left-hand side of continuous assignment"
+   ],
+   "quartus_s": 10.2
+  },
+  "ext_ve_Prob086_lfsr5": {
+   "id": "ext_ve_Prob086_lfsr5",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(11) near text: \"^\";  expecting \"<=\", or \"=\". Check for and fix any syntax errors that appear immediately before or ",
+    "Error (10170): Verilog HDL syntax error at TopModule.v(11) near text: \";\";  expecting \"<=\", or \"=\". Check for and fix any syntax errors that appear immediately before or "
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(7): near \"[\": syntax error, unexpected '['.",
+    "** Error: TopModule.v(7): (vlog-13205) Syntax error found in the scope following 'logic'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.4
+  },
+  "ext_ve_Prob083_mt2015_q4b": {
+   "id": "ext_ve_Prob083_mt2015_q4b",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.9
+  },
+  "ext_ve_Prob085_shift4": {
+   "id": "ext_ve_Prob085_shift4",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.0
+  },
+  "ext_ve_Prob087_gates": {
+   "id": "ext_ve_Prob087_gates",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.0
+  },
+  "ext_ve_Prob088_ece241_2014_q5b": {
+   "id": "ext_ve_Prob088_ece241_2014_q5b",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.4
+  },
+  "ext_ve_Prob089_ece241_2014_q5a": {
+   "id": "ext_ve_Prob089_ece241_2014_q5a",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.1
+  },
+  "ext_ve_Prob090_circuit1": {
+   "id": "ext_ve_Prob090_circuit1",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.0
+  },
+  "ext_ve_Prob091_2012_q2b": {
+   "id": "ext_ve_Prob091_2012_q2b",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.9
+  },
+  "ext_ve_Prob092_gatesv100": {
+   "id": "ext_ve_Prob092_gatesv100",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (169281): There are 100 IO input pads in the design, but only 92 IO input pad locations available on the device.",
+    "Error (169282): There are 300 IO output pads in the design, but only 85 IO output pad locations available on the device."
+   ],
+   "vlog_errors": [],
+   "quartus_s": 12.5
+  },
+  "ext_ve_Prob095_review2015_fsmshift": {
+   "id": "ext_ve_Prob095_review2015_fsmshift",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(11) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(14): identifier \"B1\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(11): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(11): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 9.9
+  },
+  "ext_ve_Prob093_ece241_2014_q3": {
+   "id": "ext_ve_Prob093_ece241_2014_q3",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.5
+  },
+  "ext_ve_Prob096_review2015_fsmseq": {
+   "id": "ext_ve_Prob096_review2015_fsmseq",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(12) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(15): identifier \"S1\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(12): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(12): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.2
+  },
+  "ext_ve_Prob097_mux9to1v": {
+   "id": "ext_ve_Prob097_mux9to1v",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10839): Verilog HDL error at TopModule.v(16): '1 is a SystemVerilog feature File: C:/Users/29404/Documents/deepseek-harness/default-workspace/_val_tmp/ext_ve_Prob0",
+    "Error (10112): Ignored design unit \"TopModule\" at TopModule.v(1) due to previous errors File: C:/Users/29404/Documents/deepseek-harness/default-workspace/_val_tmp/ext_ve_"
+   ],
+   "vlog_errors": [
+    "** Error: TopModule.v(12): 'Port' must not be declared to be an array: logic.",
+    "** Error: (vlog-13069) TopModule.v(12): near \"out\": syntax error, unexpected IDENTIFIER, expecting ')'."
+   ],
+   "quartus_s": 10.2
+  },
+  "ext_ve_Prob094_gatesv": {
+   "id": "ext_ve_Prob094_gatesv",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.6
+  },
+  "ext_ve_Prob100_fsm3comb": {
+   "id": "ext_ve_Prob100_fsm3comb",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(10) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(13): identifier \"B\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/d"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(10): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(10): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.4
+  },
+  "ext_ve_Prob098_circuit7": {
+   "id": "ext_ve_Prob098_circuit7",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.0
+  },
+  "ext_ve_Prob099_m2014_q6c": {
+   "id": "ext_ve_Prob099_m2014_q6c",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.1
+  },
+  "ext_ve_Prob101_circuit4": {
+   "id": "ext_ve_Prob101_circuit4",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.3
+  },
+  "ext_ve_Prob102_circuit3": {
+   "id": "ext_ve_Prob102_circuit3",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.3
+  },
+  "ext_ve_Prob103_circuit2": {
+   "id": "ext_ve_Prob103_circuit2",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.8
+  },
+  "ext_ve_Prob105_rotate100": {
+   "id": "ext_ve_Prob105_rotate100",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (169281): There are 104 IO input pads in the design, but only 92 IO input pad locations available on the device.",
+    "Error (169282): There are 100 IO output pads in the design, but only 85 IO output pad locations available on the device."
+   ],
+   "vlog_errors": [],
+   "quartus_s": 12.2
+  },
+  "ext_ve_Prob104_mt2015_muxdff": {
+   "id": "ext_ve_Prob104_mt2015_muxdff",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.0
+  },
+  "ext_ve_Prob107_fsm1s": {
+   "id": "ext_ve_Prob107_fsm1s",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(12) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(15): identifier \"B\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/d"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(12): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(12): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.6
+  },
+  "ext_ve_Prob108_rule90": {
+   "id": "ext_ve_Prob108_rule90",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10174): Verilog HDL Unsupported Feature error at TopModule.v(12): system function \"$bits\" is not supported for synthesis File: C:/Users/29404/Documents/deepseek-ha",
+    "Error (10198): Verilog HDL error at TopModule.v(12): part-select direction is opposite from prefix index direction File: C:/Users/29404/Documents/deepseek-harness/default"
+   ],
+   "vlog_errors": [
+    "** Error: TopModule.v(12): Range must be bounded by constant expressions.",
+    "** Error: TopModule.v(12): Range must be bounded by constant expressions."
+   ],
+   "quartus_s": 10.9
+  },
+  "ext_ve_Prob109_fsm1": {
+   "id": "ext_ve_Prob109_fsm1",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(12) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(15): identifier \"B\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/d"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(12): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(12): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.7
+  },
+  "ext_ve_Prob110_fsm2": {
+   "id": "ext_ve_Prob110_fsm2",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(13) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(16): identifier \"B\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/d"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(13): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(13): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.7
+  },
+  "ext_ve_Prob106_always_nolatches": {
+   "id": "ext_ve_Prob106_always_nolatches",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.4
+  },
+  "ext_ve_Prob111_fsm2s": {
+   "id": "ext_ve_Prob111_fsm2s",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(13) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(16): identifier \"B\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/d"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(13): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(13): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.4
+  },
+  "ext_ve_Prob113_2012_q1g": {
+   "id": "ext_ve_Prob113_2012_q1g",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(6) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before o",
+    "Error (10112): Ignored design unit \"TopModule\" at TopModule.v(1) due to previous errors File: C:/Users/29404/Documents/deepseek-harness/default-workspace/_val_tmp/ext_ve_"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(3): near \"f\": syntax error, unexpected IDENTIFIER, expecting ')'."
+   ],
+   "quartus_s": 10.7
+  },
+  "ext_ve_Prob116_m2014_q3": {
+   "id": "ext_ve_Prob116_m2014_q3",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(6) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before o",
+    "Error (10112): Ignored design unit \"TopModule\" at TopModule.v(1) due to previous errors File: C:/Users/29404/Documents/deepseek-harness/default-workspace/_val_tmp/ext_ve_"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(3): near \"f\": syntax error, unexpected IDENTIFIER, expecting ')'."
+   ],
+   "quartus_s": 10.2
+  },
+  "ext_ve_Prob115_shift18": {
+   "id": "ext_ve_Prob115_shift18",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (176205): Can't place 132 pins with 2.5 V I/O standard because Fitter has only 86 such free pins available for general purpose I/O placement",
+    "Error (176204): Can't place pins due to device constraints"
+   ],
+   "vlog_errors": [],
+   "quartus_s": 13.5
+  },
+  "ext_ve_Prob112_always_case2": {
+   "id": "ext_ve_Prob112_always_case2",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.8
+  },
+  "ext_ve_Prob114_bugs_case": {
+   "id": "ext_ve_Prob114_bugs_case",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.6
+  },
+  "ext_ve_Prob118_history_shift": {
+   "id": "ext_ve_Prob118_history_shift",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10161): Verilog HDL error at TopModule.v(6): object \"logic\" is not declared. Verify the object name is correct. If the name is correct, declare the object. File: C",
+    "Error: Quartus Prime Analysis & Synthesis was unsuccessful. 1 error, 1 warning"
+   ],
+   "vlog_errors": [
+    "** Error: TopModule.v(6): 'Port' must not be declared to be an array: logic.",
+    "** Error: (vlog-13069) TopModule.v(6): near \"predict_history\": syntax error, unexpected IDENTIFIER, expecting ')'."
+   ],
+   "quartus_s": 9.7
+  },
+  "ext_ve_Prob119_fsm3": {
+   "id": "ext_ve_Prob119_fsm3",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(12) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(15): identifier \"B\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/d"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(12): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(12): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.3
+  },
+  "ext_ve_Prob117_circuit9": {
+   "id": "ext_ve_Prob117_circuit9",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.5
+  },
+  "ext_ve_Prob120_fsm3s": {
+   "id": "ext_ve_Prob120_fsm3s",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(12) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(15): identifier \"B\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/d"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(12): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(12): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.3
+  },
+  "ext_ve_Prob121_2014_q3bfsm": {
+   "id": "ext_ve_Prob121_2014_q3bfsm",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(16) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(19): identifier \"B\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/d"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(16): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(16): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.4
+  },
+  "ext_ve_Prob124_rule110": {
+   "id": "ext_ve_Prob124_rule110",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10174): Verilog HDL Unsupported Feature error at TopModule.v(13): system function \"$bits\" is not supported for synthesis File: C:/Users/29404/Documents/deepseek-ha",
+    "Error (10174): Verilog HDL Unsupported Feature error at TopModule.v(14): system function \"$bits\" is not supported for synthesis File: C:/Users/29404/Documents/deepseek-ha"
+   ],
+   "vlog_errors": [
+    "** Error: TopModule.v(13): Range must be bounded by constant expressions.",
+    "** Error: TopModule.v(13): Range must be bounded by constant expressions."
+   ],
+   "quartus_s": 10.3
+  },
+  "ext_ve_Prob122_kmap4": {
+   "id": "ext_ve_Prob122_kmap4",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.6
+  },
+  "ext_ve_Prob127_lemmings1": {
+   "id": "ext_ve_Prob127_lemmings1",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(14) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(17): identifier \"WR\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(14): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(14): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.1
+  },
+  "ext_ve_Prob123_bugs_addsubz": {
+   "id": "ext_ve_Prob123_bugs_addsubz",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.5
+  },
+  "ext_ve_Prob125_kmap3": {
+   "id": "ext_ve_Prob125_kmap3",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.2
+  },
+  "ext_ve_Prob128_fsm_ps2": {
+   "id": "ext_ve_Prob128_fsm_ps2",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(14) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(17): identifier \"BYTE2\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harne"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(14): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(14): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 9.8
+  },
+  "ext_ve_Prob126_circuit6": {
+   "id": "ext_ve_Prob126_circuit6",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.5
+  },
+  "ext_ve_Prob129_ece241_2013_q8": {
+   "id": "ext_ve_Prob129_ece241_2013_q8",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(17) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(20): identifier \"S1\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(17): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(17): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.0
+  },
+  "ext_ve_Prob133_2014_q3fsm": {
+   "id": "ext_ve_Prob133_2014_q3fsm",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(17) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(20): identifier \"B\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/d"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(17): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(17): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.6
+  },
+  "ext_ve_Prob134_2014_q3c": {
+   "id": "ext_ve_Prob134_2014_q3c",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(9) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before o",
+    "Error (10759): Verilog HDL error at TopModule.v(10): object x declared in a list of port declarations cannot be redeclared within the module body File: C:/Users/29404/Doc"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(9): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(9): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.5
+  },
+  "ext_ve_Prob130_circuit5": {
+   "id": "ext_ve_Prob130_circuit5",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.5
+  },
+  "ext_ve_Prob131_mt2015_q4": {
+   "id": "ext_ve_Prob131_mt2015_q4",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.4
+  },
+  "ext_ve_Prob135_m2014_q6b": {
+   "id": "ext_ve_Prob135_m2014_q6b",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(7) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before o",
+    "Error (10759): Verilog HDL error at TopModule.v(8): object w declared in a list of port declarations cannot be redeclared within the module body File: C:/Users/29404/Docu"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(7): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(7): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 9.7
+  },
+  "ext_ve_Prob132_always_if2": {
+   "id": "ext_ve_Prob132_always_if2",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.2
+  },
+  "ext_ve_Prob136_m2014_q6": {
+   "id": "ext_ve_Prob136_m2014_q6",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(17) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(20): identifier \"B\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/d"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(17): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(17): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.5
+  },
+  "ext_ve_Prob137_fsm_serial": {
+   "id": "ext_ve_Prob137_fsm_serial",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(12) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(15): identifier \"B0\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(12): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(12): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.7
+  },
+  "ext_ve_Prob138_2012_q2fsm": {
+   "id": "ext_ve_Prob138_2012_q2fsm",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(15) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(18): identifier \"B\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/d"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(15): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(15): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.8
+  },
+  "ext_ve_Prob139_2013_q2bfsm": {
+   "id": "ext_ve_Prob139_2013_q2bfsm",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(18) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(21): identifier \"B\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/d"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(18): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(18): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 11.0
+  },
+  "ext_ve_Prob140_fsm_hdlc": {
+   "id": "ext_ve_Prob140_fsm_hdlc",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (10839): Verilog HDL error at TopModule.v(29): 'x is a SystemVerilog feature File: C:/Users/29404/Documents/deepseek-harness/default-workspace/_val_tmp/ext_ve_Prob1",
+    "Error (10112): Ignored design unit \"TopModule\" at TopModule.v(1) due to previous errors File: C:/Users/29404/Documents/deepseek-harness/default-workspace/_val_tmp/ext_ve_"
+   ],
+   "vlog_errors": [],
+   "quartus_s": 10.7
+  },
+  "ext_ve_Prob142_lemmings2": {
+   "id": "ext_ve_Prob142_lemmings2",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(16) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(19): identifier \"WR\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(16): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(16): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.7
+  },
+  "ext_ve_Prob144_conwaylife": {
+   "id": "ext_ve_Prob144_conwaylife",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(10) near text: \"i\";  expecting \"=\". Check for and fix any syntax errors that appear immediately before or at the sp",
+    "Error (10170): Verilog HDL syntax error at TopModule.v(10) near text: \"<\";  expecting \"<=\", or \"=\". Check for and fix any syntax errors that appear immediately before or "
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(8): near \"[\": syntax error, unexpected '['.",
+    "** Error: TopModule.v(8): (vlog-13205) Syntax error found in the scope following 'logic'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.8
+  },
+  "ext_ve_Prob146_fsm_serialdata": {
+   "id": "ext_ve_Prob146_fsm_serialdata",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(15) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(18): identifier \"B0\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(15): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(15): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.9
+  },
+  "ext_ve_Prob141_count_clock": {
+   "id": "ext_ve_Prob141_count_clock",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 20.0
+  },
+  "ext_ve_Prob143_fsm_onehot": {
+   "id": "ext_ve_Prob143_fsm_onehot",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.9
+  },
+  "ext_ve_Prob145_circuit8": {
+   "id": "ext_ve_Prob145_circuit8",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.0
+  },
+  "ext_ve_Prob148_2013_q2afsm": {
+   "id": "ext_ve_Prob148_2013_q2afsm",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (10839): Verilog HDL error at TopModule.v(25): 'x is a SystemVerilog feature File: C:/Users/29404/Documents/deepseek-harness/default-workspace/_val_tmp/ext_ve_Prob1",
+    "Error (10112): Ignored design unit \"TopModule\" at TopModule.v(1) due to previous errors File: C:/Users/29404/Documents/deepseek-harness/default-workspace/_val_tmp/ext_ve_"
+   ],
+   "vlog_errors": [],
+   "quartus_s": 9.9
+  },
+  "ext_ve_Prob149_ece241_2013_q4": {
+   "id": "ext_ve_Prob149_ece241_2013_q4",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10839): Verilog HDL error at TopModule.v(27): 'x is a SystemVerilog feature File: C:/Users/29404/Documents/deepseek-harness/default-workspace/_val_tmp/ext_ve_Prob1",
+    "Error (10170): Verilog HDL syntax error at TopModule.v(32) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before "
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(32): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(32): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.0
+  },
+  "ext_ve_Prob147_circuit10": {
+   "id": "ext_ve_Prob147_circuit10",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.4
+  },
+  "ext_ve_Prob151_review2015_fsm": {
+   "id": "ext_ve_Prob151_review2015_fsm",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(12) near text: \"logic\";  expecting \";\". Check for and fix any syntax errors that appear immediately before or at th",
+    "Error (10170): Verilog HDL syntax error at TopModule.v(14) near text: \"}\";  expecting \";\". Check for and fix any syntax errors that appear immediately before or at the sp"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13032) TopModule.v(12): near \"logic\": Syntax error.",
+    "** Error: (vlog-13032) TopModule.v(16): near \",\": Syntax error."
+   ],
+   "quartus_s": 10.0
+  },
+  "ext_ve_Prob152_lemmings3": {
+   "id": "ext_ve_Prob152_lemmings3",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(18) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(24): identifier \"WR\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(18): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(18): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.3
+  },
+  "ext_ve_Prob153_gshare": {
+   "id": "ext_ve_Prob153_gshare",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10161): Verilog HDL error at TopModule.v(18): object \"logic\" is not declared. Verify the object name is correct. If the name is correct, declare the object. File: ",
+    "Error (10161): Verilog HDL error at TopModule.v(22): object \"logic\" is not declared. Verify the object name is correct. If the name is correct, declare the object. File: "
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(18): near \"[\": syntax error, unexpected '['.",
+    "** Error: TopModule.v(18): (vlog-13205) Syntax error found in the scope following 'logic'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.2
+  },
+  "ext_ve_Prob154_fsm_ps2data": {
+   "id": "ext_ve_Prob154_fsm_ps2data",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(15) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(18): identifier \"BYTE2\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harne"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(15): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(15): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.0
+  },
+  "ext_ve_Prob150_review2015_fsmonehot": {
+   "id": "ext_ve_Prob150_review2015_fsmonehot",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.8
+  },
+  "ext_ve_Prob155_lemmings4": {
+   "id": "ext_ve_Prob155_lemmings4",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(20) near text: \"begin\";  expecting \".\", or \"(\". Check for and fix any syntax errors that appear immediately before ",
+    "Error (10149): Verilog HDL Declaration error at TopModule.v(26): identifier \"WR\" is already declared in the present scope File: C:/Users/29404/Documents/deepseek-harness/"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13069) TopModule.v(20): near \"begin\": syntax error, unexpected begin.",
+    "** Error: TopModule.v(20): (vlog-13205) Syntax error found in the scope following 'always_comb'. Is there a missing '::'?"
+   ],
+   "quartus_s": 10.4
+  },
+  "ext_ve_Prob156_review2015_fancytimer": {
+   "id": "ext_ve_Prob156_review2015_fancytimer",
+   "source": "verilogeval_v2",
+   "top": "TopModule",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at TopModule.v(11) near text: \"logic\";  expecting \";\". Check for and fix any syntax errors that appear immediately before or at th",
+    "Error (10170): Verilog HDL syntax error at TopModule.v(13) near text: \"}\";  expecting \";\". Check for and fix any syntax errors that appear immediately before or at the sp"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13032) TopModule.v(11): near \"logic\": Syntax error.",
+    "** Error: (vlog-13032) TopModule.v(15): near \",\": Syntax error."
+   ],
+   "quartus_s": 10.5
+  },
+  "ext_rtllm_Adder_adder_32bit": {
+   "id": "ext_rtllm_Adder_adder_32bit",
+   "source": "rtllm_v2.0",
+   "top": "adder_32bit",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (176205): Can't place 97 pins with 2.5 V I/O standard because Fitter has only 87 such free pins available for general purpose I/O placement",
+    "Error (176204): Can't place pins due to device constraints"
+   ],
+   "vlog_errors": [],
+   "quartus_s": 13.6
+  },
+  "ext_rtllm_Accumulator_accu": {
+   "id": "ext_rtllm_Accumulator_accu",
+   "source": "rtllm_v2.0",
+   "top": "accu",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.1
+  },
+  "ext_rtllm_Adder_adder_16bit": {
+   "id": "ext_rtllm_Adder_adder_16bit",
+   "source": "rtllm_v2.0",
+   "top": "adder_16bit",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.1
+  },
+  "ext_rtllm_Adder_adder_pipe_64bit": {
+   "id": "ext_rtllm_Adder_adder_pipe_64bit",
+   "source": "rtllm_v2.0",
+   "top": "adder_pipe_64bit",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (169281): There are 131 IO input pads in the design, but only 92 IO input pad locations available on the device.",
+    "Error (171000): Can't fit design in device"
+   ],
+   "vlog_errors": [],
+   "quartus_s": 13.6
+  },
+  "ext_rtllm_Adder_adder_8bit": {
+   "id": "ext_rtllm_Adder_adder_8bit",
+   "source": "rtllm_v2.0",
+   "top": "adder_8bit",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.5
+  },
+  "ext_rtllm_Adder_adder_bcd": {
+   "id": "ext_rtllm_Adder_adder_bcd",
+   "source": "rtllm_v2.0",
+   "top": "adder_bcd",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.9
+  },
+  "ext_rtllm_Comparator_comparator_3bit": {
+   "id": "ext_rtllm_Comparator_comparator_3bit",
+   "source": "rtllm_v2.0",
+   "top": "comparator_3bit",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.8
+  },
+  "ext_rtllm_Multiplier_multi_8bit": {
+   "id": "ext_rtllm_Multiplier_multi_8bit",
+   "source": "rtllm_v2.0",
+   "top": "multi_8bit",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10170): Verilog HDL syntax error at multi_8bit.v(15) near text: \"i\";  expecting \"=\". Check for and fix any syntax errors that appear immediately before or at the s",
+    "Error (10170): Verilog HDL syntax error at multi_8bit.v(15) near text: \"<\";  expecting \"<=\", or \"=\". Check for and fix any syntax errors that appear immediately before or"
+   ],
+   "vlog_errors": [
+    "** Error: multi_8bit.v(15): (vlog-2730) Undefined variable: 'int'.",
+    "** Error: (vlog-13069) multi_8bit.v(15): near \"i\": syntax error, unexpected IDENTIFIER."
+   ],
+   "quartus_s": 9.5
+  },
+  "ext_rtllm_Comparator_comparator_4bit": {
+   "id": "ext_rtllm_Comparator_comparator_4bit",
+   "source": "rtllm_v2.0",
+   "top": "comparator_4bit",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.0
+  },
+  "ext_rtllm_Divider_div_16bit": {
+   "id": "ext_rtllm_Divider_div_16bit",
+   "source": "rtllm_v2.0",
+   "top": "div_16bit",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.2
+  },
+  "ext_rtllm_Divider_radix2_div": {
+   "id": "ext_rtllm_Divider_radix2_div",
+   "source": "rtllm_v2.0",
+   "top": "radix2_div",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.6
+  },
+  "ext_rtllm_Multiplier_multi_16bit": {
+   "id": "ext_rtllm_Multiplier_multi_16bit",
+   "source": "rtllm_v2.0",
+   "top": "multi_16bit",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 20.8
+  },
+  "ext_rtllm_Other_fixed_point_adder": {
+   "id": "ext_rtllm_Other_fixed_point_adder",
+   "source": "rtllm_v2.0",
+   "top": "fixed_point_adder",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (176205): Can't place 96 pins with 2.5 V I/O standard because Fitter has only 87 such free pins available for general purpose I/O placement",
+    "Error (176204): Can't place pins due to device constraints"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13027) fixed_point_adder_test.v(24): near \"i\": Syntax error. 'for' loop variable declaration only allowed in SystemVerilog.",
+    "** Error: fixed_point_adder_test.v(24): (vlog-2730) Undefined variable: 'i'."
+   ],
+   "quartus_s": 12.2
+  },
+  "ext_rtllm_Multiplier_multi_booth_8bit": {
+   "id": "ext_rtllm_Multiplier_multi_booth_8bit",
+   "source": "rtllm_v2.0",
+   "top": "multi_booth_8bit",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.3
+  },
+  "ext_rtllm_Other_float_multi": {
+   "id": "ext_rtllm_Other_float_multi",
+   "source": "rtllm_v2.0",
+   "top": "float_multi",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (10122): Verilog HDL Event Control error at float_multi.v(17): mixed single- and double-edge expressions are not supported File: C:/Users/29404/Documents/deepseek-h",
+    "Error (10028): Can't resolve multiple constant drivers for net \"z[31]\" at float_multi.v(149) File: C:/Users/29404/Documents/deepseek-harness/default-workspace/_val_tmp/ex"
+   ],
+   "vlog_errors": [],
+   "quartus_s": 9.6
+  },
+  "ext_rtllm_Multiplier_multi_pipe_4bit": {
+   "id": "ext_rtllm_Multiplier_multi_pipe_4bit",
+   "source": "rtllm_v2.0",
+   "top": "multi_pipe_4bit",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.4
+  },
+  "ext_rtllm_Other_fixed_point_substractor": {
+   "id": "ext_rtllm_Other_fixed_point_substractor",
+   "source": "rtllm_v2.0",
+   "top": "fixed_point_subtractor",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (176205): Can't place 96 pins with 2.5 V I/O standard because Fitter has only 87 such free pins available for general purpose I/O placement",
+    "Error (176204): Can't place pins due to device constraints"
+   ],
+   "vlog_errors": [
+    "** Error: (vlog-13027) fixed_point_subtractor_test.v(29): near \"i\": Syntax error. 'for' loop variable declaration only allowed in SystemVerilog.",
+    "** Error: fixed_point_subtractor_test.v(29): (vlog-2730) Undefined variable: 'i'."
+   ],
+   "quartus_s": 12.8
+  },
+  "ext_rtllm_Multiplier_multi_pipe_8bit": {
+   "id": "ext_rtllm_Multiplier_multi_pipe_8bit",
+   "source": "rtllm_v2.0",
+   "top": "multi_pipe_8bit",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.2
+  },
+  "ext_rtllm_Substractor_sub_64bit": {
+   "id": "ext_rtllm_Substractor_sub_64bit",
+   "source": "rtllm_v2.0",
+   "top": "sub_64bit",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (169281): There are 128 IO input pads in the design, but only 92 IO input pad locations available on the device.",
+    "Error (171000): Can't fit design in device"
+   ],
+   "vlog_errors": [],
+   "quartus_s": 12.4
+  },
+  "ext_rtllm_Counter_ring_counter": {
+   "id": "ext_rtllm_Counter_ring_counter",
+   "source": "rtllm_v2.0",
+   "top": "ring_counter",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10219): Verilog HDL Continuous Assignment error at ring_counter.v(19): object \"out\" on left-hand side of assignment must have a net type File: C:/Users/29404/Docum",
+    "Error: Quartus Prime Analysis & Synthesis was unsuccessful. 1 error, 1 warning"
+   ],
+   "vlog_errors": [
+    "** Error: ring_counter.v(19): Register is illegal in left-hand side of continuous assignment",
+    "** Error: ring_counter_test.v(20): (vlog-2110) Illegal reference to memory \"data\"."
+   ],
+   "quartus_s": 10.2
+  },
+  "ext_rtllm_Counter_JC_counter": {
+   "id": "ext_rtllm_Counter_JC_counter",
+   "source": "rtllm_v2.0",
+   "top": "JC_counter",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.6
+  },
+  "ext_rtllm_Counter_counter_12": {
+   "id": "ext_rtllm_Counter_counter_12",
+   "source": "rtllm_v2.0",
+   "top": "counter_12",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.4
+  },
+  "ext_rtllm_Counter_up_down_counter": {
+   "id": "ext_rtllm_Counter_up_down_counter",
+   "source": "rtllm_v2.0",
+   "top": "up_down_counter",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.4
+  },
+  "ext_rtllm_Finite_State_Machine_fsm": {
+   "id": "ext_rtllm_Finite_State_Machine_fsm",
+   "source": "rtllm_v2.0",
+   "top": "fsm",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.3
+  },
+  "ext_rtllm_Finite_State_Machine_sequence_detector": {
+   "id": "ext_rtllm_Finite_State_Machine_sequence_detector",
+   "source": "rtllm_v2.0",
+   "top": "sequence_detector",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.9
+  },
+  "ext_rtllm_FIFO_asyn_fifo": {
+   "id": "ext_rtllm_FIFO_asyn_fifo",
+   "source": "rtllm_v2.0",
+   "top": "asyn_fifo",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.1
+  },
+  "ext_rtllm_Shifter_LFSR": {
+   "id": "ext_rtllm_Shifter_LFSR",
+   "source": "rtllm_v2.0",
+   "top": "LFSR",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.4
+  },
+  "ext_rtllm_LIFO_LIFObuffer": {
+   "id": "ext_rtllm_LIFO_LIFObuffer",
+   "source": "rtllm_v2.0",
+   "top": "LIFObuffer",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.9
+  },
+  "ext_rtllm_Shifter_barrel_shifter": {
+   "id": "ext_rtllm_Shifter_barrel_shifter",
+   "source": "rtllm_v2.0",
+   "top": "barrel_shifter",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.8
+  },
+  "ext_rtllm_Shifter_right_shifter": {
+   "id": "ext_rtllm_Shifter_right_shifter",
+   "source": "rtllm_v2.0",
+   "top": "right_shifter",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.0
+  },
+  "ext_rtllm_Frequency_divider_freq_div": {
+   "id": "ext_rtllm_Frequency_divider_freq_div",
+   "source": "rtllm_v2.0",
+   "top": "freq_div",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.0
+  },
+  "ext_rtllm_Frequency_divider_freq_divbyodd": {
+   "id": "ext_rtllm_Frequency_divider_freq_divbyodd",
+   "source": "rtllm_v2.0",
+   "top": "freq_divbyodd",
+   "design_ok": false,
+   "tb_ok": false,
+   "quartus_rc": 3,
+   "vlog_rc": 2,
+   "quartus_errors": [
+    "Error (10219): Verilog HDL Continuous Assignment error at freq_divbyodd.v(48): object \"clk_div\" on left-hand side of assignment must have a net type File: C:/Users/29404/",
+    "Error: Quartus Prime Analysis & Synthesis was unsuccessful. 1 error, 1 warning"
+   ],
+   "vlog_errors": [
+    "** Error: freq_divbyodd.v(48): Register is illegal in left-hand side of continuous assignment"
+   ],
+   "quartus_s": 10.2
+  },
+  "ext_rtllm_Frequency_divider_freq_divbyeven": {
+   "id": "ext_rtllm_Frequency_divider_freq_divbyeven",
+   "source": "rtllm_v2.0",
+   "top": "freq_divbyeven",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.0
+  },
+  "ext_rtllm_Frequency_divider_freq_divbyfrac": {
+   "id": "ext_rtllm_Frequency_divider_freq_divbyfrac",
+   "source": "rtllm_v2.0",
+   "top": "freq_divbyfrac",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.5
+  },
+  "ext_rtllm_Others_calendar": {
+   "id": "ext_rtllm_Others_calendar",
+   "source": "rtllm_v2.0",
+   "top": "calendar",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.0
+  },
+  "ext_rtllm_Others_edge_detect": {
+   "id": "ext_rtllm_Others_edge_detect",
+   "source": "rtllm_v2.0",
+   "top": "edge_detect",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.2
+  },
+  "ext_rtllm_Others_parallel2serial": {
+   "id": "ext_rtllm_Others_parallel2serial",
+   "source": "rtllm_v2.0",
+   "top": "parallel2serial",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.8
+  },
+  "ext_rtllm_Others_synchronizer": {
+   "id": "ext_rtllm_Others_synchronizer",
+   "source": "rtllm_v2.0",
+   "top": "synchronizer",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (10200): Verilog HDL Conditional Statement error at synchronizer.v(21): cannot match operand(s) in the condition to the corresponding edges in the enclosing event c",
+    "Error (12153): Can't elaborate top-level user hierarchy"
+   ],
+   "vlog_errors": [],
+   "quartus_s": 9.3
+  },
+  "ext_rtllm_Others_pulse_detect": {
+   "id": "ext_rtllm_Others_pulse_detect",
+   "source": "rtllm_v2.0",
+   "top": "pulse_detect",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 17.5
+  },
+  "ext_rtllm_Others_serial2parallel": {
+   "id": "ext_rtllm_Others_serial2parallel",
+   "source": "rtllm_v2.0",
+   "top": "serial2parallel",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.1
+  },
+  "ext_rtllm_Others_traffic_light": {
+   "id": "ext_rtllm_Others_traffic_light",
+   "source": "rtllm_v2.0",
+   "top": "traffic_light",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.7
+  },
+  "ext_rtllm_Others_width_8to16": {
+   "id": "ext_rtllm_Others_width_8to16",
+   "source": "rtllm_v2.0",
+   "top": "width_8to16",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.7
+  },
+  "ext_rtllm_RISC_V_alu": {
+   "id": "ext_rtllm_RISC_V_alu",
+   "source": "rtllm_v2.0",
+   "top": "alu",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (176205): Can't place 107 pins with 2.5 V I/O standard because Fitter has only 87 such free pins available for general purpose I/O placement",
+    "Error (176204): Can't place pins due to device constraints"
+   ],
+   "vlog_errors": [],
+   "quartus_s": 13.8
+  },
+  "ext_rtllm_RISC_V_RAM": {
+   "id": "ext_rtllm_RISC_V_RAM",
+   "source": "rtllm_v2.0",
+   "top": "RAM",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 19.0
+  },
+  "ext_rtllm_RISC_V_ROM": {
+   "id": "ext_rtllm_RISC_V_ROM",
+   "source": "rtllm_v2.0",
+   "top": "ROM",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.0
+  },
+  "ext_rtllm_RISC_V_clkgenerator": {
+   "id": "ext_rtllm_RISC_V_clkgenerator",
+   "source": "rtllm_v2.0",
+   "top": "clkgenerator",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 18.0
+  },
+  "ext_rtllm_RISC_V_pe": {
+   "id": "ext_rtllm_RISC_V_pe",
+   "source": "rtllm_v2.0",
+   "top": "pe",
+   "design_ok": false,
+   "tb_ok": true,
+   "quartus_rc": 3,
+   "vlog_rc": 0,
+   "quartus_errors": [
+    "Error (176205): Can't place 96 pins with 2.5 V I/O standard because Fitter has only 85 such free pins available for general purpose I/O placement",
+    "Error (176204): Can't place pins due to device constraints"
+   ],
+   "vlog_errors": [],
+   "quartus_s": 12.2
+  },
+  "ext_rtllm_RISC_V_instr_reg": {
+   "id": "ext_rtllm_RISC_V_instr_reg",
+   "source": "rtllm_v2.0",
+   "top": "instr_reg",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 16.8
+  },
+  "ext_rtllm_Signal_generation_signal_generator": {
+   "id": "ext_rtllm_Signal_generation_signal_generator",
+   "source": "rtllm_v2.0",
+   "top": "signal_generator",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 16.4
+  },
+  "ext_rtllm_Signal_generation_square_wave": {
+   "id": "ext_rtllm_Signal_generation_square_wave",
+   "source": "rtllm_v2.0",
+   "top": "square_wave",
+   "design_ok": true,
+   "tb_ok": true,
+   "quartus_rc": 0,
+   "vlog_rc": 0,
+   "quartus_errors": [],
+   "vlog_errors": [],
+   "quartus_s": 16.3
+  }
+ }
+}

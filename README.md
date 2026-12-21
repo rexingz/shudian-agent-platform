@@ -226,10 +226,10 @@ python tests\eval_capability.py      :: 跑 7 任务评测（含 exp8）
 python tests\eval_capability.py exp8 :: 只跑 exp8
 ```
 
-## 后训练 / 微调实验（1.5B 小规模验证，2026-12-21）
+## 后训练 / 微调实验（1.5B 小规模验证 + 数据扩充，2026-12-21）
 
-用课程数据（28 条：exp1/2/3/4/5/7/8 + full_adder + 2 个修改样例；exp6/uart 留出）做了一次 **QLoRA 小规模验证**，
-完整流程与数据在 [`training/`](training/README.md)：
+第一轮用 28 条课程数据（exp1/2/3/4/5/7/8 + full_adder + 2 个修改样例；exp6/uart 留出）做了一次 **QLoRA 小规模验证**，
+完整报告、数据、曲线与指标在 [`training/README.md`](training/README.md)：
 
 - 训练：Qwen2.5-Coder-1.5B-Instruct 4-bit QLoRA，28×4 epoch（56 步，531s），train loss **0.8067 → 0.0880**，峰值显存 4.23GB（8GB 卡可跑）；
 - 合并/导入：LoRA 合并为 3.09GB safetensors → Ollama `qwen-coder-1.5b-ft:latest`（F16）；
@@ -238,8 +238,16 @@ python tests\eval_capability.py exp8 :: 只跑 exp8
   原因：数据太少/过拟合、训练（精简 system）与推理（技能全文）分布不一致、评审/修复 prompt 不在训练分布、1.5B 容量与灾难性遗忘；
 - 附带修复：定位到 2D `attention_mask` 触发 SDPA math 路径 → 长序列显存 6.8GB 超卖（前两次机器异常的触发点），
   改为「不传 mask + hidden 分块 lm_head + checkpoint + 显存上限」后峰值 4.23GB、稳定完成；
-  对 `-ft` 模型自动切精简 system 并关闭评审轮（默认 7B 行为不变）；
-- 数据/曲线/指标/复现命令：`training/README.md`、`training/data/`、`training/eval/`。
+  对 `-ft` 模型自动切精简 system 并关闭评审轮（默认 7B 行为不变）。
+
+**第二轮数据扩充（已整理，待重训）**：`training/data/sft_train_v2.jsonl` 共 **205 条**：
+课程 28 + 课程学号变体 48 + VerilogEval v2（MIT）156→**91** + RTLLM v2.0（MIT）50→**38**。
+外部样本统一转成平台文件束（`===FILE: …===`）、用 scaffold 生成 `.qsf`，并经 **Quartus 18.1 编译 + ModelSim 10.5b vlog** 实测筛选；
+来源/许可/转换/未采用候选见 [`training/data/EXTERNAL_SOURCES.md`](training/data/EXTERNAL_SOURCES.md)。
+
+- **小 batch / 省显存**：训练 micro-batch 已固定 = 1（最小），`--grad-accum` 只影响优化步数、不降峰值；峰值由 `--max-len` 决定：
+  实测 `--max-len 4864` → 4.23GB、`--max-len 2048` → **3.19GB**（8GB 卡余 3.5GB）。7B 4-bit 在 8GB 上仍约需 6GB+，建议 ≥16GB 显存。详见 `training/README.md` §3.2。
+- 重训命令（尚未运行）：`python training\train_qlora.py --data training\data\sft_train_v2.jsonl --epochs 2 --grad-accum 2 --max-len 4864 --loss-chunk 512`。
 
 ![微调损失曲线](docs/images/finetune_loss_1.5b.png)
 

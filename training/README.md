@@ -21,6 +21,10 @@
   exp8/uart 顶层端口名不对（缺 `clk`）、exp6 缺 `d`；基座原本能过的 exp4/exp5/uart 在微调后也丢了。
 - 不匹配 system 时更差：微调模型在平台完整 skill system（~10.9k 字符）下会输出空/截断（`===`）或串题（exp2 输出里夹带 exp5 文件）。
 
+> **第二轮（数据扩充）**：已额外整理 **282 条候选 → 验证后 205 条**训练集 `sft_train_v2.jsonl`（28 课程 + 48 课程学号变体 + 91 VerilogEval v2 + 38 RTLLM，
+> 外部样本经 Quartus 18.1 / ModelSim 10.5b 实测筛选，见 §2.2 与 `training/data/EXTERNAL_SOURCES.md`）；本轮尚未用它重训，
+> 仅完成数据/验证/小显存配置，是否重训见 §6。
+
 ### 训练损失曲线
 
 ![loss curve](../docs/images/finetune_loss_1.5b.png)
@@ -58,6 +62,24 @@
   （`deai/prompt.py::FT_SYSTEM`），默认 7B 不受影响。
 - token：min 1824 / median 2690 / max 4627（含 ChatML 模板）；完整统计 `data/stats.json`。
 
+### 2.2 扩充数据集 v2（282 条，2026-12-21 晚）
+
+`sft_train_v2.jsonl`（默认不改变第一轮实验；用 `--data training\data\sft_train_v2.jsonl` 启用）：
+
+| 来源 | 许可 | 条数 | 内容 / 转换方式 |
+|---|---|---|---|
+| 课程原始 | 本仓库 | 28 | 原 `sft_train.jsonl`（含 exp2/4/5/7/8 评测要求原文；exp6/uart 仍留出） |
+| 课程学号变体 | 本仓库 | 48 | 24 条生成 × 学号 2025000001 / 2025000002（模块/文件名/工程名同步替换） |
+| VerilogEval v2 spec→RTL | **MIT** | 156→**91** | prompt 作需求（英文）；`RefModule`→`TopModule`；TB 用平台 `tbgen`；qsf 用 `scaffold` |
+| RTLLM v2.0 | **MIT** | 50→**38** | `design_description.txt` 作需求（英文）；`verified_*` 改名题目模块名；原始 `testbench.v` 改名 `<top>_test.v`；qsf 用 `scaffold` |
+| 合计 | — | **282→205** | 外部队列经 **Quartus 18.1 编译 + ModelSim 10.5b vlog** 双重验证后过滤 |
+
+- 合并集（验证后 205 条）token：min 1309 / median 1874 / max 4627；外部 129 条 token 中位 1671、最大 4167；
+  **≤2048 的样本 120 条、≤2816 的 169 条、≤3072 的 183 条、≤3840 的 186 条、≤4096 的 186 条、≤4864 的 205 条**（详见 `stats_v2.json`）。
+- 外部样本的设计/TB/qsf 都通过本机 Quartus/ModelSim 验证（验证清单 `external_validation.json`；未通过原因见 `EXTERNAL_SOURCES.md`）；
+  qsf 引脚是 scaffold 启发式（非真实板级），VerilogEval 的 TB 是平台 tbgen 生成（非原 harness），RTLLM 保留原 TB。
+- 来源、许可、验证统计、未采用候选（SCORE / verilog-instruct-60k / Verilog_GitHub 等）见 `training/data/EXTERNAL_SOURCES.md`。
+
 ## 3. 训练/合并/导入流程
 
 | 步骤 | 命令 | 产物 |
@@ -70,6 +92,34 @@
 | 评测 | `python tests/eval_capability.py --model qwen-coder-1.5b-ft:latest` | `training/eval/ft_1.5b.json` |
 | 对比 | `python training/eval_compare.py` | `training/eval/compare_1.5b.md` |
 | LM loss | `python training/eval_lm_loss.py` | `training/eval/lm_loss.json` |
+
+### 3.2 小 batch 与省显存（重点）
+
+**结论：训练已经是「小 batch 极限」——micro-batch 固定 = 1，`--grad-accum` 只控制多少个样本累积一次优化步，不改变峰值显存。**
+显存峰值主要由 **序列长度 `--max-len`**（以及模型大小/词表 logits 分块）决定，不是 batch 大小。
+
+| 配置（1.5B，4-bit，hidden+chunk+checkpoint，无 attention_mask） | 峰值显存 | 剩余 | 备注 |
+|---|---|---|---|
+| `--max-len 4864`（第一轮实际训练，seq 4627） | **4.23GB** | 2.15GB | 28 条 ×4 epoch 531s，稳定 |
+| `--max-len 2048`（v2 冒烟，seq ~1824） | **3.19GB** | 3.51GB | `smoke_v2_2048.log`；120/205 条 ≤2048（长课程题会被 `--drop-overlong` 丢掉） |
+| 更短（探针 seq 512/1024/2048） | 2.74 / 2.84 / 3.04GB | — | `probe_gc.py`（带 mask 时数据；无 mask 会更低） |
+
+可用的省显存开关（`train_qlora.py` 已有）：
+
+```bat
+:: 小显存/短样本：只保留 <=2048 的样本（120 条；会丢 exp4/7/8 等长课程题）
+python training\train_qlora.py --data training\data\sft_train_v2.jsonl --max-len 2048 --drop-overlong --grad-accum 2
+:: 半精度回退 / 更小 LoRA / 更小 CE 分块（chunk 主要影响 CE 临时量，影响较小）
+python training\train_qlora.py --data training\data\sft_train_v2.jsonl --max-len 2816 --drop-overlong --lora-r 8 --loss-chunk 256
+:: 显存上限保护：超过 0.62×8.5GB 直接 OOM 报错，不让 WDDM 超卖换页
+python training\train_qlora.py ... --mem-fraction 0.62
+```
+
+- **想更省**：`--max-len` 降到 2048（+`--drop-overlong`）→ 峰值约 3.0–3.2GB；或只用外部短样本（VerilogEval 86/91 ≤2048）；
+  `--grad-accum` 从 2 调到 1 只省时间/不减显存，调到 4 不增显存但更慢。
+- **7B 在 8GB 上**：4-bit 权重本身约 4.5GB，加上 hidden/注意力/logits 临时量，即使 `--max-len 1024` 也约 6GB+；
+  关掉桌面应用后可能勉强跑，但不稳、且 `--mem-fraction` 容易 OOM；**建议 7B 用 ≥16GB 显存**（或只做 1.5B 验证）。
+- 真正的「小 batch」能省的只有 batch 内并行那部分；我们batch=1，已经省无可省。**要省内存 → 减序列长度 / 拆短样本 / 换小模型 / 换大卡**。
 
 环境：RTX 5060 Laptop 8GB（驱动 616.56）、torch 2.11.0+cu128、transformers 4.57.1、peft 0.17.1、accelerate 1.16.0、bitsandbytes 0.51.0；
 数据/脚本/权重在 D 盘本地，未上传模型权重。
@@ -118,6 +168,9 @@
      或把样本拆短（≤1536–2048 tokens）再训；
   4. 训练后除 7 任务参考 TB 外，加「格式合规率 / 文件完整率 / 编辑任务通过率」等更细指标，避免只看 train loss。
 - **当前推荐组合不变**：`qwen2.5-coder:7b` + `verilog-codegen` 技能 + 参考 TB 评测（4/7）+ `/edit` 按需修改。
+- **第二轮建议（数据已就绪，尚未重训）**：用 `sft_train_v2.jsonl`（205 条）重训 1.5B（建议 2–3 epoch、`--max-len 4864`，约 15–22 分钟；
+  或 `--max-len 2048 --drop-overlong` 约 10–15 分钟，但会丢长课程题）；同时保留「匹配 system + 关闭评审」的 `-ft` 用法，
+  并把「评审/修复」轨迹加入训练（目前不在训练分布）。若 1.5B 仍不行，结论就是**本机 8GB 不适合做有效 SFT**，应转向 7B + 16GB 或继续用技能/`/edit`。
 
 ## 7. 文件清单
 
@@ -125,6 +178,9 @@
 training/
 ├── README.md                 本文件
 ├── build_dataset.py          28 条数据构造（读取 demo/golden/评测要求）
+├── fetch_external.py         下载 VerilogEval v2 / RTLLM（MIT）到 data/external_raw
+├── build_expanded.py         外部数据→文件束 + 课程学号变体 + 合并 sft_train_v2（--valid-json 过滤）
+├── validate_external.py      Quartus 18.1 + ModelSim 10.5b 批量验证外部样本（生成 external_validation.json）
 ├── train_qlora.py            4-bit QLoRA 训练（hidden-chunk loss / 无 mask / 显存上限 / runbook 指标）
 ├── merge_adapter.py          LoRA → bf16 合并 → safetensors
 ├── import_ollama.py          Modelfile（ChatML 模板）+ ollama create + 冒烟
@@ -135,6 +191,12 @@ training/
 │   ├── sft_train.jsonl       28 条训练数据
 │   ├── stats.json            逐条 token 统计
 │   ├── holdout.json          seen / held-out 划分
+│   ├── sft_train_v2.jsonl    扩充集 282 条（课程 28 + 学号变体 48 + 外部 200→验证后）
+│   ├── course_aug.jsonl      课程学号变体 48 条
+│   ├── external_rtl.jsonl    外部转换样本（验证过滤后）
+│   ├── external_validation.json  Quartus/ModelSim 逐条验证清单（含失败原因）
+│   ├── stats_v2.json / holdout_v2.json
+│   ├── EXTERNAL_SOURCES.md   外部数据来源/许可/转换/验证/未采用候选
 │   ├── samples_preview.md    样例（exp8 生成、exp4 生成、full_adder 修改）
 │   └── README.md             字段/组成/复现
 ├── eval/
@@ -148,6 +210,8 @@ training/
     ├── loss_log.jsonl        56 步逐 step loss/lr/峰值/空闲显存
     ├── loss_curve.png        损失曲线（同步到 docs/images/finetune_loss_1.5b.png）
     ├── train_1.5b.log / smoke.log / runbook.log / import_ft.log / lm_loss.log
+    ├── smoke_v2_2048.log      v2 数据 + max_len=2048 冒烟（峰值 3.19GB）
+    ├── validate_external.log  外部验证日志
     ├── adapter_1.5b/         LoRA adapter（72MB，gitignore）
     └── Modelfile.ft          Ollama Modelfile（gitignore）
 ```
@@ -162,8 +226,15 @@ training/
 :: 0) 依赖（已有 torch cu128）：pip install transformers==4.57.1 peft==0.17.1 accelerate bitsandbytes==0.51.0
 :: 1) 数据（仓库已含 sft_train.jsonl，可跳过；重建需本地 demo 目录）
 python training\build_dataset.py
+:: 1b) 扩充数据 v2（仓库已含转换结果，可跳过；重建步骤）
+python training\fetch_external.py
+python training\build_expanded.py
+python training\validate_external.py --workers 6 --tmp-dir C:\Users\Public\shudian_val_tmp
+python training\build_expanded.py --valid-json training\data\external_validation.json
 :: 2) 训练（先停 Ollama/关掉占显存应用；冒烟可加 --smoke）
 python training\train_qlora.py --epochs 4 --grad-accum 2 --max-len 4864 --loss-chunk 512
+:: 第二轮（数据扩充；未跑，命令如下）
+python training\train_qlora.py --data training\data\sft_train_v2.jsonl --epochs 2 --grad-accum 2 --max-len 4864 --loss-chunk 512
 python training\plot_loss.py
 :: 3) 合并 + 导入（需先 ollama serve）
 python training\merge_adapter.py

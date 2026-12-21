@@ -79,8 +79,10 @@ def main() -> int:
     ap.add_argument("--log", default=str(ROOT / "training" / "outputs" / "loss_log.jsonl"))
     ap.add_argument("--epochs", type=int, default=5)
     ap.add_argument("--lr", type=float, default=2e-4)
-    ap.add_argument("--max-len", type=int, default=4864)
-    ap.add_argument("--grad-accum", type=int, default=2)
+    ap.add_argument("--max-len", type=int, default=4864,
+                    help="单条样本最大 token 数；显存峰值主要由它决定（batch 固定=1；4864→~4.2GB，2048→~3.0GB）")
+    ap.add_argument("--grad-accum", type=int, default=2,
+                    help="梯度累积步数（micro-batch 固定=1，已是最小；只影响优化步数/有效 batch，不降低峰值显存）")
     ap.add_argument("--lora-r", type=int, default=16)
     ap.add_argument("--lora-alpha", type=int, default=32)
     ap.add_argument("--lora-dropout", type=float, default=0.05)
@@ -97,6 +99,9 @@ def main() -> int:
     ap.add_argument("--no-4bit", action="store_true", help="用 bf16 LoRA（1.5B 在 8GB 也放得下，仅作回退）")
     args = ap.parse_args()
 
+    if args.smoke:
+        # 冒烟不覆盖正式训练的 loss_log.jsonl（曾因写同一路径把 56 步曲线覆盖成 2 行）
+        args.log = str(Path(args.log).with_name("smoke_loss_log.jsonl"))
     random.seed(args.seed)
     torch.manual_seed(args.seed)
     os.makedirs(os.path.dirname(args.log), exist_ok=True)

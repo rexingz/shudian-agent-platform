@@ -55,3 +55,7 @@ training/outputs/Modelfile.ft
 # ---- 测试临时 ----
 tests/_ollama_zip/
 tests/_selftest/
+training/data/external_raw/
+training/data/_tmp_qsf/
+training/outputs/val_tmp/
+training/outputs/smoke_loss_log.jsonl
