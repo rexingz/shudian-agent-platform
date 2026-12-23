@@ -47,6 +47,21 @@ FT_SYSTEM = (
     "生成任务包含设计 .v、testbench（_test.v）与 .qsf；修改任务只输出受影响文件；不要输出解释文字。"
 )
 
+# 代码审查（/check 的 AI 修改意见）：只输出意见，不输出文件束/完整代码
+CODE_REVIEW_SYSTEM = """你是数字电路与 FPGA 代码审查专家，熟悉 Verilog-2001、Quartus Prime 18.1 与 ModelSim。
+你的任务是审查用户给出的 Verilog 代码和 EDA 检查结果，只输出修改意见：
+- 不重写完整代码，不输出 ===FILE=== 文件束，不粘贴大段代码；
+- 用简体中文，按 [错误]/[警告]/[改进] 分类，每条尽量给出 `文件名:行号` 与具体改法；
+- 只针对给定的代码与错误，不臆造不存在的文件/模块；
+- 平台工程按 Verilog-2001 + Quartus 18.1 编译：**不要建议 logic / always_comb / always_ff / assert 等 SystemVerilog 写法**；
+  若某个改进确实必须用 SystemVerilog，请明确写“需改 .sv 并在工程中开启 SystemVerilog”，否则给 Verilog-2001 方案；
+- 建议要具体可执行（改哪一行、改成什么），避免“考虑…”“建议…一下”这类空泛表述；
+- 不要建议给顶层新增 testbench、不要重命名已经正确的复位/时钟/端口（如已有 rst_n 就别再建议改 rst_n）；
+  不要把“未使用/未声明”之外的正常代码当错误；只针对实际错误、综合隐患与可执行的改进；
+- `assign` 连续赋值是组合逻辑的推荐写法，**不要**建议把它改成 `always`；不要建议加 `$monitor`/`$stop` 等非必要改动；
+  不要为了“风格”建议改 `#20 $finish` 这类正常 testbench 写法；
+- 若语法/综合都正确，第一行明确说“语法/综合检查通过”，再给可综合性、复位/边界、赋值风格、testbench 覆盖等改进建议。"""
+
 
 def system_prompt(skills_ctx: str, skills_index: str, model_name: str,
                   project_dir: str | None = None) -> str:
@@ -131,6 +146,50 @@ def fix_prompt(errors_text: str, iteration: int, max_iter: int) -> str:
         "未修改的文件不要重复输出。\n"
         "注意：testbench 只能用 Verilog-2001 语法，不要使用 assert / SystemVerilog。\n\n"
         f"## 错误日志\n{errors_text[:12000]}\n"
+    )
+
+
+def code_review_prompt(files_text: str, issues_text: str, checks_text: str,
+                       top: str = "") -> str:
+    """「/check」AI 修改意见的 user prompt（只输出意见，不改代码）。"""
+    return (
+        "请审查下面的 Verilog 代码，并结合自动检查结果给出修改意见。\n\n"
+        f"## 工程 / 顶层模块\n{top or '(未识别)'}\n\n"
+        f"## 自动检查结果\n{checks_text}\n\n"
+        f"## 编译器 / 静态检查问题\n{issues_text or '(无)'}\n\n"
+        f"## 当前代码（最多 20000 字符）\n{files_text[:20000]}\n\n"
+        "## 输出要求\n"
+        "1) 第一行用一句话判断：语法/综合是否正确；\n"
+        "2) 然后列出 3-8 条修改意见，每条以 `- [错误]` / `- [警告]` / `- [改进]` 开头，"
+        "尽量带 `文件名:行号` 与具体改法；\n"
+        "3) 即使语法正确，也要给出可综合性/时序与赋值风格/复位与边界/testbench 覆盖等改进建议；\n"
+        "4) 不要输出完整代码或 ===FILE=== 文件束，不要重复粘贴大段代码；\n"
+        "5) 平台按 Verilog-2001 + Quartus 18.1 编译：不要建议 logic/always_comb/always_ff/assert 等 SystemVerilog 写法，"
+        "每条建议给出具体改法（哪一行改成什么）。"
+    )
+
+
+def fix_code_prompt(files_text: str, issues_text: str, suggestions_text: str,
+                    allowed_names: list[str], top: str = "") -> str:
+    """「自动修改」的 user prompt：只修语法/综合错误，输出完整受影响文件。"""
+    names = "\n".join(f"- {n}" for n in allowed_names)
+    return (
+        "请修复下面工程中的语法/综合错误，目标是通过 ModelSim vlog 与 Quartus Analysis & Synthesis。\n\n"
+        f"## 顶层模块\n{top or '(未识别)'}\n\n"
+        f"## 需要修复的错误\n{issues_text[:8000] or '(无)'}\n\n"
+        f"## 参考修改意见（可采纳，不必全做）\n{suggestions_text[:4000] or '(无)'}\n\n"
+        f"## 当前文件（仅供阅读，不要照抄 [当前文件: ...] 格式）\n{files_text[:24000]}\n\n"
+        "## 允许输出的文件（只能是这些文件名，保持文件名/模块名/端口名与位宽不变）\n"
+        f"{names}\n\n"
+        "## 输出要求（重要）\n"
+        "1. 只输出**需要修改**的完整文件，严格使用：\n"
+        "   ===FILE: 文件名===\n<完整文件内容>\n===END===\n"
+        "2. 未修改的文件不要输出；不要输出解释文字；不要只给 diff；\n"
+        "3. **只修复「需要修复的错误」列表里的错误**；不要采纳“改进/建议”类意见、不要重构、不要新增功能或信号；"
+        "不要改变既有功能与接口（错误本身要求改接口时除外）；若某条修改不确定，保持原样；\n"
+        "4. 保持 Verilog-2001 可综合：不要使用 logic / always_comb / always_ff / assert 等 SystemVerilog；"
+        "testbench 也只用 Verilog-2001；避免 initial/#delay/real 进入可综合设计；\n"
+        "5. 修复后应能让 `vlog` 编译通过、Quartus 分析综合（map）通过；如原设计有锁存器/多驱动等隐患一并修正。"
     )
 
 

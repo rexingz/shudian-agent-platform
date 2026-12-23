@@ -5,10 +5,12 @@
     python app.py                 # 启动 TUI
     python app.py --check         # 环境自检（不进入交互）
     python app.py --model qwen2.5-coder:7b
+    python app.py --review examples/full_adder --no-ai   # 代码检查（可 --auto-fix/--json）
 """
 from __future__ import annotations
 
 import argparse
+import json
 import shutil
 import sys
 import time
@@ -31,7 +33,14 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="环境自检后退出")
     parser.add_argument("--no-server", action="store_true", help="不自动启动 Ollama")
     parser.add_argument("--project-dir", default=None, help="初始工程目录")
+    parser.add_argument("--review", default=None, metavar="PATH",
+                        help="检查指定代码/工程（.v 文件或工程目录）：语法/综合检查 + 修改意见，然后退出")
+    parser.add_argument("--auto-fix", action="store_true", help="配合 --review：自动修改错误并复查")
+    parser.add_argument("--no-ai", action="store_true", help="配合 --review：不调用模型生成 AI 审查建议")
+    parser.add_argument("--json", action="store_true", help="配合 --review：以 JSON 输出检查结果")
     args = parser.parse_args()
+    if args.auto_fix and not args.review:
+        parser.error("--auto-fix 需要配合 --review PATH 使用")
 
     ui.init_terminal()
     cfg = config.load()
@@ -53,6 +62,8 @@ def main() -> int:
 
     if args.check:
         return run_check(cfg, client, lib)
+    if args.review:
+        return run_review_cli(cfg, client, lib, args)
 
     ui.banner(cfg)
     # ---- Ollama ----
@@ -90,6 +101,85 @@ def main() -> int:
         tui.project_dir = Path(args.project_dir)
     tui.run()
     return 0
+
+
+# ---------------------------------------------------------------------------
+def run_review_cli(cfg, client, lib, args) -> int:
+    """非交互式代码检查（--review）：检查 → 打印意见 → 可选 --auto-fix 自动修改。"""
+    from deai import review, prompt as prompt_mod
+    from deai.agent import Engineer
+    from deai.ui import ok as ui_ok, warn as ui_warn
+
+    cur = Path(args.project_dir) if args.project_dir else None
+    roots = review.search_roots(cfg, cur)
+    target = review.resolve_target(args.review, cur, roots)
+    if target is None:
+        ui.err(f"找不到要检查的路径: {args.review}")
+        cands = review.list_candidates(cur, roots)
+        if cands:
+            ui.info("可检查的工程/文件（示例）:\n  " + "\n  ".join(cands[:8]))
+        return 2
+
+    def ensure_ollama() -> bool:
+        try:
+            if client.is_alive():
+                return True
+            if cfg.get("ollama.auto_start"):
+                _log("Ollama 未运行，尝试启动…")
+                client.ensure_server(on_status=_log)
+            return bool(client.is_alive())
+        except Exception as e:
+            _log(f"Ollama 启动失败: {e}")
+            return False
+
+    report = review.analyze(target, cfg=cfg)
+    if args.no_ai:
+        report["ai"] = {"used": False, "error": "已用 --no-ai 禁用", "model": None}
+    else:
+        if ensure_ollama():
+            report = review.add_ai_suggestions(report, client, cfg, model=cfg.model)
+        else:
+            report["ai"] = {"used": False, "error": "Ollama 未运行", "model": None}
+
+    final_report = report
+    fix_info = None
+    if args.auto_fix and report.get("errors"):
+        if not ensure_ollama():
+            ui.err("Ollama 未运行，无法自动修改；可用 --no-ai 先看检查结果。")
+            return 2
+        eng = Engineer(cfg, client, lib)
+        proj = target if target.is_dir() else target.parent
+        ctx = lib.context_text() if hasattr(lib, "context_text") else ""
+        sys_prompt = prompt_mod.system_prompt(ctx, lib.index_text(), cfg.model, str(proj))
+
+        def emit(kind: str, payload) -> None:
+            if kind == "status":
+                print(f"… {payload}", file=sys.stderr)
+
+        res = review.fix_target(eng, target, report, system_prompt=sys_prompt,
+                                cfg=cfg, emit=emit)
+        final = res.get("report") or report
+        final["changed"] = res.get("changed") or []
+        final["added"] = res.get("added") or []
+        final["backup"] = res.get("backup")
+        final_report = final
+        fix_info = {"ok": bool(res.get("ok")), "attempts": res.get("attempts"),
+                    "changed": final["changed"], "added": final["added"],
+                    "backup": final["backup"], "error": res.get("error")}
+    if args.json:
+        payload = review.public_report(final_report)
+        if fix_info is not None:
+            payload["fix"] = fix_info
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+    else:
+        print(review.format_report_text(report))
+        if fix_info is not None:
+            print("\n" + "=" * 60 + "\n修复后检查:")
+            print(review.format_report_text(final_report))
+            ui_ok(f"自动修改完成（{fix_info.get('attempts')} 轮）；备份: {fix_info.get('backup') or '-'}") \
+                if fix_info.get("ok") else ui_warn(
+                    f"自动修改未完全通过：{fix_info.get('error') or '仍有错误'}；备份: {fix_info.get('backup') or '-'}")
+    return 0 if final_report.get("ok") else 1
 
 
 # ---------------------------------------------------------------------------
@@ -166,12 +256,35 @@ def run_check(cfg, client, lib) -> int:
         m = (rep.get("modelsim") or {}).get("version")
         return bool(q and m), f"Quartus={q} ModelSim={m}"
 
+    def _review():
+        # 不依赖 EDA/Ollama：给静态 lint 一个“好文件 + 坏文件”自检
+        import tempfile
+        from deai import review as review_mod
+        d = Path(tempfile.mkdtemp(prefix="deai_review_"))
+        try:
+            good = d / "good.v"
+            good.write_text(
+                "module good(input wire clk, input wire a, output reg y);\n"
+                "always @(posedge clk) begin\n  y <= a;\nend\nendmodule\n",
+                encoding="utf-8")
+            bad = d / "bad.v"
+            bad.write_text(
+                "module bad(input wire a, output reg y);\n"
+                "always @(*) begin\n  y = a\nend\n", encoding="utf-8")
+            rg = review_mod.analyze(good, cfg=cfg, run_vlog=False, run_quartus=False)
+            rb = review_mod.analyze(bad, cfg=cfg, run_vlog=False, run_quartus=False)
+            okv = bool(rg.get("ok")) and bool(rb.get("errors")) and bool(rb.get("suggestions"))
+            return okv, f"好文件通过/坏文件识别: {'✔' if okv else '✘'}（坏文件错误 {len(rb.get('errors') or [])} 条）"
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
     check("Ollama 服务", _ollama)
     check("千问代码模型", _model)
     check("模型代码生成", _generate)
     check("技能库", _skills)
     check("PDF 阅读", _pdf)
     check("EDA 环境", _eda_env)
+    check("代码检查", _review)
 
     print()
     from deai.ui import table

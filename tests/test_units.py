@@ -7,13 +7,14 @@ from __future__ import annotations
 
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from deai import agent, edit as edit_mod, pathutil, scaffold, skills  # noqa: E402
+from deai import agent, edit as edit_mod, pathutil, review as review_mod, scaffold, skills  # noqa: E402
 
 
 class TestPathUtil(unittest.TestCase):
@@ -295,6 +296,251 @@ class TestEditIntent(unittest.TestCase):
     def test_no_target_no_edit(self):
         self.assertFalse(edit_mod.is_edit_request("修改一下", None, self.roots))
         self.assertIsNone(edit_mod.resolve_target("修改一下", None, self.roots))
+
+
+class TestReview(unittest.TestCase):
+    """代码检查 / 修改意见 / 自动修改（不依赖 EDA/Ollama；EDA 用 run_* 关闭）。"""
+
+    def setUp(self):
+        self.examples = ROOT / "examples"
+        self.roots = [ROOT / "workspace" / "projects", self.examples]
+        self.fa = self.examples / "full_adder"
+
+    # ---- 意图识别 & 路径解析 ----
+    def test_looks_like_review(self):
+        self.assertTrue(review_mod.looks_like_review_request(
+            r"检查 examples\full_adder 的语法", None, self.roots))
+        self.assertTrue(review_mod.looks_like_review_request(
+            "帮我看看 full_adder 有没有语法错误", None, self.roots))
+        self.assertFalse(review_mod.looks_like_review_request("生成一个计数器", None, self.roots))
+        self.assertFalse(review_mod.looks_like_review_request("把全加器加上使能端", None, self.roots))
+        self.assertFalse(review_mod.looks_like_review_request("检查一下环境", None, self.roots))
+
+    def test_resolve_dir_and_cwd_file(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td) / "my proj"
+            d.mkdir()
+            f = d / "foo.v"
+            f.write_text("module foo; endmodule\n", encoding="utf-8")
+            self.assertEqual(review_mod.resolve_target(str(d), None, []), d.resolve())
+            self.assertEqual(review_mod.resolve_target('"{}"'.format(d), None, []), d.resolve())
+            self.assertEqual(review_mod.resolve_target("foo.v", d, []), f.resolve())
+            self.assertEqual(review_mod.resolve_target("检查 foo.v 的语法", d, []), f.resolve())
+
+    def test_resolve_project_name_and_file_in_project(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            proj = root / "my_proj"
+            proj.mkdir()
+            (proj / "my_proj.v").write_text("module my_proj; endmodule\n", encoding="utf-8")
+            self.assertEqual(review_mod.resolve_target("my_proj", None, [root]), proj.resolve())
+            self.assertEqual(
+                review_mod.resolve_target("检查 my_proj 语法", None, [root]), proj.resolve())
+
+    def test_resolve_full_adder_by_name(self):
+        t = review_mod.resolve_target("full_adder", None, self.roots)
+        self.assertEqual(t, self.fa.resolve())
+        t2 = review_mod.resolve_target("检查 full_adder 有没有语法错误", None, self.roots)
+        self.assertEqual(t2, self.fa.resolve())
+
+    # ---- lint / analyze ----
+    def _pj(self, td, files):
+        d = Path(td)
+        for n, c in files.items():
+            (d / n).write_text(c, encoding="utf-8")
+        return d
+
+    def test_lint_bad_and_good(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = self._pj(td, {
+                "good.v": ("module good(input wire clk, input wire a, output reg y);\n"
+                           "always @(posedge clk) begin\n  y <= a;\nend\nendmodule\n"),
+                "good_test.v": ("module good_test;\nreg clk, a; wire y;\n"
+                                "good uut(.clk(clk), .a(a), .y(y));\n"
+                                "initial begin #10 $finish; end\nendmodule\n"),
+            })
+            r = review_mod.analyze(d, cfg=None, run_vlog=False, run_quartus=False)
+            self.assertTrue(r["ok"])
+            self.assertEqual(r["errors"], [])
+            self.assertEqual(r["top"], "good")
+        with tempfile.TemporaryDirectory() as td:
+            d = self._pj(td, {
+                "bad.v": ("module bad(input wire a, output reg y);\n"
+                          "always @(*) begin\n  y = a\nend\n"),
+            })
+            r = review_mod.analyze(d, cfg=None, run_vlog=False, run_quartus=False)
+            self.assertFalse(r["ok"])
+            codes = {i["code"] for i in r["errors"]}
+            self.assertIn("L001", codes)   # module/endmodule 不匹配
+            self.assertTrue(any("endmodule" in s["text"] for s in r["suggestions"]))
+
+    def test_lint_style_rules(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = self._pj(td, {"style.v": (
+                "module style(input wire clk, input wire a, output reg y, output reg z);\n"
+                "always_comb begin\n  y <= a;\nend\n"
+                "always @(*) begin\n  z = a;\nend\n"
+                "assign z = a;\n"
+                "always @(posedge clk) begin\n  case (a)\n    1'b0: y <= 1'b0;\n  endcase\nend\n"
+                "real r;\n"
+                "initial y = 0;\n"
+                "endmodule\n")})
+            r = review_mod.analyze(d, cfg=None, run_vlog=False, run_quartus=False)
+            wcodes = {i["code"] for i in r["warnings"]}
+            self.assertIn("L010", wcodes)  # logic/always_comb
+            self.assertIn("L016", wcodes)  # case 缺 default
+            self.assertIn("L017", wcodes)  # 组合 always 用 <=
+            self.assertIn("L018", wcodes)  # assign 驱动 reg
+            self.assertIn("L012", wcodes)  # real
+            self.assertIn("L013", wcodes)  # initial
+            self.assertTrue(r["ok"])     # 只有 warning，不算语法错误
+
+    def test_lint_top_missing_and_tb_checks(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = self._pj(td, {
+                "foo.v": "module foo(input wire a, output wire y); assign y = a; endmodule\n",
+                "foo_test.v": "module foo_test; reg a; wire y; initial begin #10 $finish; end endmodule\n",
+            })
+            r = review_mod.analyze(d, cfg=None, top="other", run_vlog=False, run_quartus=False)
+            self.assertFalse(r["ok"])
+            self.assertTrue(any(i["code"] == "L030" for i in r["errors"]))
+            self.assertTrue(any(i["code"] == "L021" for i in r["warnings"]))  # TB 未实例化顶层
+
+    def test_analyze_missing_path_and_empty_dir(self):
+        with tempfile.TemporaryDirectory() as td:
+            r = review_mod.analyze(td, cfg=None, run_vlog=False, run_quartus=False)
+            self.assertFalse(r["ok"])
+            self.assertTrue(r["notes"])
+
+    def test_top_detection_prefers_uninstantiated(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = self._pj(td, {
+                "a_sub.v": "module sub(input wire a, output wire y); assign y = a; endmodule\n",
+                "b_top.v": ("module top(input wire a, output wire y);\n"
+                            "sub u(.a(a), .y(y));\nendmodule\n"),
+            })
+            info = review_mod.collect(d)
+            self.assertEqual(info["top"], "top")
+            self.assertEqual(sorted(info["design"]), ["a_sub.v", "b_top.v"])
+
+    # ---- 建议映射 / 输出 ----
+    def test_suggestion_mapping(self):
+        self.assertIn("分号", review_mod.suggestion_for_issue(
+            {"message": "(vlog-13069) x.v(3): near \"else\": syntax error, unexpected else, expecting ';'."}))
+        self.assertIn("endmodule", review_mod.suggestion_for_issue(
+            {"message": "(vlog-13069) x.v(9): near \"EOF\": syntax error, unexpected end of source code."}))
+        self.assertIn("端口", review_mod.suggestion_for_issue(
+            {"message": "(vsim-3389) ref.v(8): Port 'a' not found in the connected module."}))
+        self.assertIn("Verilog-2001", review_mod.suggestion_for_issue(
+            {"message": 'Error (10161): Verilog HDL error at TopModule.v(5): object "logic" is not declared.'}))
+        self.assertIn("assign", review_mod.suggestion_for_issue(
+            {"message": "Error (10219): Register is illegal in left-hand side of continuous assignment"}))
+        self.assertIn("引脚", review_mod.suggestion_for_issue(
+            {"message": "Error (169281): There are 201 IO input pads in the design, but only 92 IO input pad locations available"}))
+
+    def test_format_report_text(self):
+        with tempfile.TemporaryDirectory() as td:
+            d = self._pj(td, {"bad.v": "module bad; always @(*) begin y = 1; end\n"})
+            r = review_mod.analyze(d, cfg=None, run_vlog=False, run_quartus=False)
+            txt = review_mod.format_report_text(r)
+            self.assertIn("代码检查:", txt)
+            self.assertIn("结论:", txt)
+            self.assertIn("修改意见", txt)
+            self.assertIn("静态 lint", txt)
+
+    def test_ai_suggestions_parse_and_fallback(self):
+        base_report = {"code": {"x.v": "module x; endmodule\n"}, "design": ["x.v"],
+                       "testbench": [], "issues": [], "checks": {"lint": {"errors": 0, "warnings": 0}},
+                       "top": "x", "suggestions": [{"severity": "警告", "text": "规则建议", "source": "rule"}]}
+
+        class FakeClient:
+            def is_alive(self):
+                return True
+
+            def chat_stream(self, messages, model, options=None, **kw):
+                yield {"message": {"content": "语法/综合检查通过\n- [改进] x.v:3 建议加 default 分支\n"}}
+                yield {"done": True}
+
+        cfg = types.SimpleNamespace(model="m", get=lambda k, d=None: d)
+        r = review_mod.add_ai_suggestions(dict(base_report), FakeClient(), cfg, model="m")
+        self.assertTrue(r["ai"]["used"])
+        self.assertEqual(len(r["ai_suggestions"]), 1)
+        self.assertTrue(r["ai_suggestions"][0]["text"].startswith("x.v:3"))
+
+        class BadClient:
+            def is_alive(self):
+                return True
+
+            def chat_stream(self, *a, **k):
+                raise RuntimeError("boom")
+
+        r2 = review_mod.add_ai_suggestions(dict(base_report), BadClient(), cfg, model="m")
+        self.assertFalse(r2["ai"]["used"])
+        self.assertIn("boom", r2["ai"]["error"])
+        self.assertEqual(len(r2["suggestions"]), 1)  # 规则建议保留
+
+    # ---- 自动修改 ----
+    def test_filter_fix_files(self):
+        edits = {"../evil.v": "x", "sub/good.v": "ok", "other.v": "no"}
+        out = review_mod._filter_fix_files(edits, ["good.v"])
+        self.assertEqual(out, {"good.v": "ok"})
+        out2 = review_mod._filter_fix_files({"renamed.v": "fixed"}, ["bad.v"])
+        self.assertEqual(out2, {"bad.v": "fixed"})
+
+    def test_fix_target_with_fake_engineer(self):
+        fixed = ("module bad(input wire clk, input wire a, output reg y);\n"
+                 "always @(posedge clk) begin\n  y <= a;\nend\nendmodule\n")
+
+        class FakeEngineer:
+            def __init__(self):
+                self.calls = 0
+
+            def _complete(self, sys_prompt, user, emit=None):
+                self.calls += 1
+                return "===FILE: bad.v===\n" + fixed + "===END===\n"
+
+        with tempfile.TemporaryDirectory() as td:
+            d = self._pj(td, {"bad.v": "module bad; always @(*) begin y = 1; end\n"})
+            old = (d / "bad.v").read_text(encoding="utf-8")
+            cfg = types.SimpleNamespace(projects_dir=Path(td) / "projects")
+            calls = {"n": 0}
+
+            def analyze_fn():
+                calls["n"] += 1
+                return review_mod.analyze(d, cfg=None, run_vlog=False, run_quartus=False)
+
+            initial = analyze_fn()
+            self.assertFalse(initial["ok"])
+            eng = FakeEngineer()
+            res = review_mod.fix_target(eng, d, initial, system_prompt="sys", cfg=cfg,
+                                        analyze_fn=analyze_fn)
+            self.assertTrue(res["ok"], res)
+            self.assertEqual(res["changed"], ["bad.v"])
+            self.assertEqual(eng.calls, 1)
+            self.assertEqual(calls["n"], 2)
+            self.assertEqual((d / "bad.v").read_text(encoding="utf-8").strip(), fixed.strip())
+            self.assertIsNotNone(res["backup"])
+            self.assertEqual((Path(res["backup"]) / "bad.v").read_text(encoding="utf-8"), old)
+            self.assertTrue(res["report"]["ok"])
+
+    def test_fix_target_no_usable_output(self):
+        class BadEngineer:
+            def _complete(self, sys_prompt, user, emit=None):
+                return "我修好了，但忘了用文件束格式。"
+
+        with tempfile.TemporaryDirectory() as td:
+            d = self._pj(td, {"bad.v": "module bad; endmodule\n"})
+            cfg = types.SimpleNamespace(projects_dir=Path(td) / "projects")
+            initial = review_mod.analyze(
+                self._pj(td, {"bad.v": "module bad; always @(*) begin y = 1; end\n"}),
+                cfg=None, run_vlog=False, run_quartus=False)
+            res = review_mod.fix_target(
+                BadEngineer(), d, initial, system_prompt="sys", cfg=cfg,
+                analyze_fn=lambda: review_mod.analyze(
+                    self._pj(td, {"bad.v": "module bad; always @(*) begin y = 1; end\n"}),
+                    cfg=None, run_vlog=False, run_quartus=False))
+            self.assertFalse(res["ok"])
+            self.assertTrue(res["error"])
 
 
 if __name__ == "__main__":

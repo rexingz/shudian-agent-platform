@@ -34,6 +34,7 @@ import re
 import shutil
 import stat
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
@@ -41,6 +42,7 @@ __all__ = [
     "env_report",
     "quartus_compile",
     "modelsim_sim",
+    "vlog_check",
     "render_waveform",
 ]
 
@@ -984,6 +986,120 @@ def modelsim_sim(srcs, top, project_dir, run_time="1 ms", timeout=300,
     finally:
         if is_scratch and os.environ.get("EDA_KEEP_WORK", "") != "1":
             _rmtree(run_dir)
+    result["elapsed"] = round(time.time() - t0, 2)
+    return result
+
+
+# ---------------------------------------------------------------------------
+# ModelSim vlog-only syntax check
+# ---------------------------------------------------------------------------
+
+def vlog_check(srcs, project_dir=None, timeout=120):
+    """Compile *srcs* with ModelSim ``vlog`` only (no simulation).
+
+    This is the fast syntax check used by ``/check``: sources are copied into a
+    short ASCII temp directory (Quartus/ModelSim cannot handle non-ASCII paths),
+    compiled with ``vlib work`` + ``vlog -work work`` and the compiler messages
+    are parsed.  The caller's project directory is **never modified**.
+
+    Returns::
+
+        {"ok": bool, "log": str,
+         "errors":   [{"file","line","message","severity"}],
+         "warnings": [same shape],
+         "elapsed": float, "tool": "modelsim-vlog",
+         "source_map": {staged_name: original_name}}
+    """
+    t0 = time.time()
+    result = {"ok": False, "log": "", "errors": [], "warnings": [],
+              "elapsed": 0.0, "tool": "modelsim-vlog", "source_map": {}}
+    if isinstance(srcs, (str, Path)):
+        srcs = [srcs]
+    srcs = [s for s in (srcs or []) if str(s).strip()]
+    if not srcs:
+        return _error_result(result, "[ERROR] srcs is empty", t0)
+    ms = env_report()["modelsim"]
+    vlog, vlib, vmap = ms["vlog"], ms["vlib"], ms["vmap"]
+    if not (vlog and vlib):
+        return _error_result(
+            result,
+            "[ERROR] ModelSim vlog/vlib not found. Checked: %s"
+            % ", ".join(MODELSIM_BIN_CANDIDATES), t0)
+    proj = (Path(os.path.abspath(str(project_dir))) if project_dir
+            else Path(os.path.abspath(str(srcs[0]))).parent)
+    workdir = None
+    try:
+        tmp_base = Path(tempfile.gettempdir())
+        if not _is_ascii_path(tmp_base):
+            anc = _deepest_ascii_ancestor(tmp_base)
+            tmp_base = anc if anc is not None else Path(os.path.abspath("."))
+        try:
+            tmp_base.mkdir(parents=True, exist_ok=True)
+            workdir = Path(tempfile.mkdtemp(prefix="shudian_vlog_", dir=str(tmp_base)))
+        except OSError:
+            # 受限环境（沙箱/临时目录不可写）：退回工程最近的 ASCII 祖先下的 .eda_work/vlog
+            anc = _deepest_ascii_ancestor(proj) or Path(os.path.abspath("."))
+            alt = anc / _SCRATCH_DIRNAME / "vlog"
+            alt.mkdir(parents=True, exist_ok=True)
+            workdir = Path(tempfile.mkdtemp(prefix="shudian_vlog_", dir=str(alt)))
+        stages = _stage_sim_sources(srcs, proj, workdir)
+        source_map = {}
+        for src, staged in zip(srcs, stages):
+            sp = _resolve_src_path(src, proj)
+            source_map[staged] = sp.name
+        result["source_map"] = source_map
+        ini_src = ms.get("ini")
+        if ini_src and Path(ini_src).is_file():
+            _copy_file(ini_src, workdir / "modelsim.ini")
+        env = {}
+        if ms.get("bin"):
+            env["PATH"] = ms["bin"] + os.pathsep + os.environ.get("PATH", "")
+
+        def remaining(default):
+            return max(5.0, min(float(default), timeout - (time.time() - t0)))
+
+        logs = []
+        rc_lib, out = _run([vlib, "work"], cwd=workdir, timeout=remaining(60), env=env)
+        logs.append("$ vlib work\n" + out)
+        if rc_lib != 0:
+            result["log"] = _clean_tool_log("\n".join(logs), workdir, workdir)
+            result["errors"] = [{"file": None, "line": None,
+                                 "message": "vlib 创建 work 库失败（rc=%s）" % rc_lib,
+                                 "severity": "Error"}]
+            result["ok"] = False
+            result["elapsed"] = round(time.time() - t0, 2)
+            return result
+        if vmap and (workdir / "modelsim.ini").is_file():
+            rc_map, out = _run([vmap, "work", "work"], cwd=workdir,
+                               timeout=remaining(60), env=env)
+            logs.append("$ vmap work work\n" + out)
+        rc_vlog, out = _run([vlog, "-work", "work", "+incdir+."] + stages,
+                            cwd=workdir, timeout=remaining(180), env=env)
+        logs.append("$ vlog -work work +incdir+. " + " ".join(stages) + "\n" + out)
+        combined = _clean_tool_log("\n".join(logs), workdir, workdir)
+        errors, warnings = _parse_modelsim_log(combined)
+        for item in errors + warnings:
+            f = item.get("file")
+            if f:
+                base = Path(f).name
+                item["file"] = source_map.get(base, source_map.get(f, f))
+        if rc_vlog != 0:
+            errors.append({"file": None, "line": None,
+                           "message": "[vlog exited with code %s]" % rc_vlog,
+                           "severity": "Error"})
+        result["log"] = combined
+        result["errors"] = _dedupe_issues(errors)
+        result["warnings"] = _dedupe_issues(warnings)
+        result["ok"] = bool(rc_vlog == 0 and not result["errors"])
+    except Exception as exc:  # pragma: no cover - defensive
+        msg = "[EXCEPTION] %s: %s" % (type(exc).__name__, exc)
+        result["log"] += "\n" + msg
+        result["errors"].append({"file": None, "line": None, "message": msg,
+                                 "severity": "Error"})
+        result["ok"] = False
+    finally:
+        if workdir is not None and os.environ.get("EDA_KEEP_WORK", "") != "1":
+            _rmtree(workdir)
     result["elapsed"] = round(time.time() - t0, 2)
     return result
 

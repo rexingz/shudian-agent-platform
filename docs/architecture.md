@@ -10,6 +10,7 @@
 │               ├─ 普通对话 ──► deai.agent.Engineer.stream_chat               │
 │               ├─ /agent   ──► deai.agent.Engineer.run_pipeline              │
 │               ├─ /edit    ──► deai.agent.Engineer.run_modify（修改已有工程） │
+│               ├─ /check   ──► deai.review（lint + vlog + Quartus map + 修复） │
 │               ├─ /pdf     ──► deai.pdf.extract ──► 模型总结                 │
 │               └─ /compile /sim /wave ──► deai.eda ──► tools/eda            │
 └──────────────┬───────────────────────────────┬──────────────────────────────┘
@@ -23,13 +24,14 @@
 
 | 模块 | 职责 |
 |---|---|
-| `app.py` | 参数解析、Ollama 就绪检查、技能加载、启动 TUI；`--check` 自检 |
+| `app.py` | 参数解析、Ollama 就绪检查、技能加载、启动 TUI；`--check` 自检；`--review/--auto-fix` 非交互代码检查 |
 | `deai/config.py` | 读取 `config/settings.json` + `config/pins.json`，路径解析 |
 | `deai/ollama.py` | 健康检查、自动拉起 `ollama serve`（含 `OLLAMA_MODELS`）、流式 chat、模型列表/导入 |
 | `deai/tui.py` | 主循环、斜杠命令分发、流式渲染、会话持久化 |
 | `deai/skills.py` | 扫描 `skills/*/SKILL.md`、解析 frontmatter、激活/注入上下文、读 references |
 | `deai/agent.py` | `run_pipeline`：生成→落盘→编译→改错→评审→仿真→波形；`run_modify`：备份→按需求修改→补引脚→编译→仿真→波形 |
 | `deai/edit.py` | 修改意图识别（动词/指代/新建区分）与目标工程定位（显式路径→工程名/中文提示→当前工程） |
+| `deai/review.py` | 代码检查：路径解析、静态 lint、vlog/Quartus map 检查、问题→修改意见（规则+AI）、自动修改（备份→只修错误→复查/回退） |
 | `deai/prompt.py` | 系统提示词、文件束格式、修复提示、`modify_prompt`、PDF 提示 |
 | `deai/scaffold.py` | Verilog 端口解析、引脚启发式分配、qpf/qsf/sim.do 生成、新端口补引脚、按需求重锁引脚 |
 | `deai/pdf.py` | PyMuPDF 定位与按页提取、markdown/图片导出 |
@@ -69,6 +71,16 @@
 4. 结果面板显示：修改文件、旧版备份、Quartus/ModelSim、波形；当前工程自动切换为被改工程，
    支持「把刚才的…再改成…」连续多轮修改。
 
+## 3.3 数据流：代码检查（`/check` 或自然语言「检查 xxx.v 的语法」）
+
+1. `review.resolve_target` 定位文件/工程（支持引号/空格路径、工程名、中文提示、当前工程；单文件在工程目录内会自动带上同目录工程文件）；
+2. `review.analyze` 依次执行：静态 lint（module/endmodule、begin/end、括号、重复模块、SystemVerilog 写法、不可综合写法、case 无 default、组合 always 用 `<=`、assign 驱动 reg、TB 约定、qsf 顶层）→
+   ModelSim `vlog` 仅编译（`deai.eda.vlog_check`，临时 ASCII 目录，不污染原目录）→ Quartus Analysis & Synthesis（`flow="map"`，临时工程复制设计+qpf/qsf）；
+3. 问题 → 修改意见：规则映射（漏分号/端口/位宽/隐式网络/assign-reg/`logic`/引脚超限/缺少 endmodule…）+ 可选 AI 审查（`CODE_REVIEW_SYSTEM`，只给意见不改代码）；
+4. TUI 展示结论并询问「是否自动修改」；选 y → `review.fix_target`：备份原文件 → 模型按**错误列表**输出完整文件 → 落盘 → 重新检查（最多 2 轮）；
+   某轮错误增多则回退到错误最少版本；AI 的 `[改进]` 建议不会传给修复模型，避免过度重构；
+5. 非交互等价入口：`app.py --review <路径> [--auto-fix] [--no-ai] [--json]`。
+
 ## 4. 关键设计取舍
 
 - **不用 GUI**：全部 ANSI/终端能力，零窗口依赖；TUI 用 prompt_toolkit（已随环境安装）。
@@ -79,6 +91,8 @@
   testbench `assert`）由代码直接修，修不好再回喂模型，减少小模型来回次数。
 - **确定性 testbench 兜底**：`deai/tbgen.py` 按顶层端口生成 Verilog-2001 testbench，
   保证仿真与波形一定能出图。
+- **检查与修复分离**：`/check` 的规则建议只来自真实检查结果，AI 只做补充；自动修复只喂「错误」+规则/错误级建议，
+  并在改坏时回退——避免小模型为“改进建议”重构正确逻辑；
 - **EDA 延迟加载**：`deai.eda` 只在命令触发时 import `tools/eda`，启动不受 Quartus 影响。
 - **失败可解释**：每一步都返回结构化 `{ok, log, errors, ...}`，面板直接展示错误行列。
 - **模型可替换**：`/model` 可在本地任意 Ollama 模型间切换（代码模型/通用模型）。

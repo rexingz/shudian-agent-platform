@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-VERSION = "1.1"
+VERSION = "1.2"
 NAME = f"数电Agent平台-安装器-v{VERSION}"
 
 EXCLUDE_DIRS = {

@@ -20,6 +20,7 @@ from prompt_toolkit.auto_suggest import AutoSuggestFromHistory
 from .ui import C, dwidth, err, info, ok, panel_close, panel_title, term_width, warn
 from .agent import Engineer, parse_file_bundle
 from . import edit as edit_mod
+from . import review as review_mod
 from . import pathutil
 from .session import Session
 from .ui import StreamPrinter
@@ -38,6 +39,7 @@ COMMANDS = {
     "/code": "生成 Verilog 工程: /code <实验要求>（说「放在桌面/某个目录」会自动建目录）",
     "/agent": "全自动: 生成→编译→改错→仿真→波形: /agent <实验要求>",
     "/edit": "按你的要求修改已有工程（备份→模型改代码→编译→仿真→波形）: /edit <修改要求>（当前/指定工程）",
+    "/check": "检查指定路径代码语法并给修改意见（可自动修改）: /check <文件.v/工程目录> [--no-ai] [--fix]",
     "/compile": "Quartus 编译当前/指定工程: /compile [目录]",
     "/sim": "ModelSim 仿真并出波形: /sim [目录] [testbench]",
     "/wave": "渲染 VCD 波形: /wave <vcd文件> [png]",
@@ -65,7 +67,8 @@ class SlashCompleter(Completer):
                     yield Completion(cmd, start_position=-len(text), display_meta=COMMANDS[cmd])
             return
         cmd, _, arg = text.partition(" ")
-        if cmd in ("/skill", "/load", "/model", "/cd", "/pdf", "/wave") and " " not in arg:
+        if cmd in ("/skill", "/load", "/model", "/cd", "/pdf", "/wave",
+                   "/check", "/review", "/lint", "/syntax") and " " not in arg:
             for cand in self.tui.complete_arg(cmd, arg):
                 yield Completion(cand, start_position=-len(arg))
 
@@ -127,6 +130,16 @@ class TUI:
                 return [p.name for p in base.iterdir() if p.is_file()]
             except Exception:
                 return []
+        if cmd in ("/check", "/review", "/lint", "/syntax"):
+            base = Path(arg).parent if arg else self.project_dir
+            try:
+                out = []
+                for p in sorted(base.iterdir(), key=lambda x: x.name.lower()):
+                    if p.is_dir() or p.suffix.lower() in (".v", ".sv", ".qpf", ".qsf"):
+                        out.append(p.name + ("/" if p.is_dir() else ""))
+                return out[:25]
+            except Exception:
+                return []
         return []
 
     # ---------------------------------------------------------------- 主循环
@@ -164,6 +177,8 @@ class TUI:
             "/skill": self.cmd_skill, "/skills": self.cmd_skill,
             "/pdf": self.cmd_pdf, "/code": self.cmd_code, "/agent": self.cmd_agent,
             "/edit": self.cmd_edit, "/modify": self.cmd_edit, "/change": self.cmd_edit,
+            "/check": self.cmd_check, "/review": self.cmd_check,
+            "/lint": self.cmd_check, "/syntax": self.cmd_check,
             "/compile": self.cmd_compile, "/sim": self.cmd_sim, "/wave": self.cmd_wave,
             "/env": self.cmd_env, "/tools": self.cmd_tools, "/system": self.cmd_system,
             "/proj": self.cmd_proj, "/cd": self.cmd_cd, "/pwd": self.cmd_pwd,
@@ -213,7 +228,24 @@ class TUI:
     def _project_roots(self) -> list:
         return [self.cfg.projects_dir, self.cfg.root / "examples"]
 
+    def _review_roots(self) -> list:
+        return review_mod.search_roots(self.cfg, self.project_dir)
+
     def chat(self, text: str) -> None:
+        # 0) 「检查指定路径代码语法/给修改意见」→ 自动进入检查流程（优先于修改/新建）
+        if self.cfg.get("agent.auto_route", True):
+            roots = self._review_roots()
+            if review_mod.looks_like_review_request(text, self.project_dir, roots):
+                target = review_mod.resolve_target(text, self.project_dir, roots)
+                if target is not None:
+                    self._notice(f"检测到代码检查需求，进入检查流程（{target.name}）")
+                    self.session.add("user", "[自动检查] " + text)
+                    report = self._run_review(target)
+                    if report:
+                        self.session.add("assistant", self._review_summary(report))
+                        self.session.save(self.cfg.sessions_dir)
+                    return
+
         # 0) 「按我的要求修改代码」→ 自动进入修改流程（优先于新建/保存）
         if self.cfg.get("agent.auto_route", True) and edit_mod.looks_like_edit_request(text):
             roots = self._project_roots()
@@ -835,6 +867,215 @@ class TUI:
             ok("修改完成并通过编译/仿真！可查看工程目录与波形图。")
         else:
             warn("修改流程未完全通过，可查看上方日志或再 /edit 说明要调整的地方。")
+
+    # ------------------------------------------------------------ 代码检查（/check）
+    def cmd_check(self, rest: str, args) -> bool:
+        txt = rest or ""
+        use_ai = True
+        ask_fix = True
+        auto_fix = False
+        for flag in ("--no-ai", "--no-fix", "--fix", "--auto-fix"):
+            if re.search(rf"(?<!\S){re.escape(flag)}(?!\S)", txt):
+                if flag == "--no-ai":
+                    use_ai = False
+                elif flag == "--no-fix":
+                    ask_fix = False
+                else:
+                    auto_fix = True
+                txt = re.sub(rf"(?<!\S){re.escape(flag)}(?!\S)", " ", txt)
+        spec = txt.strip()
+        roots = self._review_roots()
+        if spec:
+            target = review_mod.resolve_target(spec, self.project_dir, roots)
+        else:
+            cur = self.project_dir
+            has_code = cur.exists() and (cur.is_file() or any(cur.glob("*.v"))
+                                         or any(cur.glob("*.qpf")))
+            target = cur if has_code else None
+            spec = str(target) if target else ""
+        if target is None:
+            warn(f"找不到要检查的路径: {spec or '(空)'}")
+            info("用法: /check <文件.v 或 工程目录> [--no-ai] [--fix]")
+            cands = review_mod.list_candidates(self.project_dir, roots)
+            if cands:
+                info("可检查的工程/文件（示例）:\n  " + "\n  ".join(cands[:8]))
+            return True
+        self.session.add("user", "[/check] " + (spec or str(target)))
+        report = self._run_review(target, ask_fix=ask_fix, auto_fix=auto_fix, use_ai=use_ai)
+        if report:
+            self.session.add("assistant", self._review_summary(report))
+            self.session.save(self.cfg.sessions_dir)
+        return True
+
+    def _review_summary(self, report: dict) -> str:
+        ch = report.get("changed") or []
+        ad = report.get("added") or []
+        tail = ""
+        if ch or ad:
+            tail = (f"；已修改: {', '.join(list(ch) + list(ad))}；"
+                    f"备份: {report.get('backup') or '-'}")
+        return (f"[代码检查] {report.get('target')} → {'通过' if report.get('ok') else '存在错误'}"
+                f"（错误 {len(report.get('errors') or [])}，警告 {len(report.get('warnings') or [])}）{tail}")
+
+    def _show_review(self, report: dict, title: str = "代码检查") -> None:
+        from .ui import table
+        okf = bool(report.get("ok"))
+        panel_title(title, C.BGREEN if okf else C.BYELLOW)
+        kind = "工程目录" if report.get("kind") == "dir" else "文件"
+        rows = [["检查对象", f"{report.get('target')}（{kind}）"],
+                ["顶层模块", report.get("top") or "（未识别）"],
+                ["文件", ", ".join(report.get("files") or []) or "（无）"]]
+        checks = report.get("checks") or {}
+        v = checks.get("vlog") or {}
+        if v.get("ran"):
+            rows.append(["ModelSim vlog", f"{'✔ 通过' if v.get('ok') else '✘ 失败'}"
+                         + (f"（{v.get('elapsed')}s）" if v.get("elapsed") is not None else "")])
+        else:
+            rows.append(["ModelSim vlog", f"跳过（{v.get('skipped', '未启用')}）"])
+        q = checks.get("quartus") or {}
+        if q.get("ran"):
+            rows.append(["Quartus 分析综合", f"{'✔ 通过' if q.get('ok') else '✘ 失败'}"
+                         + (f"（{q.get('elapsed')}s）" if q.get("elapsed") is not None else "")])
+        else:
+            rows.append(["Quartus 分析综合", f"跳过（{q.get('skipped', '未启用')}）"])
+        lr = checks.get("lint") or {}
+        rows.append(["静态 lint", f"错误 {lr.get('errors', 0)} / 警告 {lr.get('warnings', 0)}"])
+        ai = report.get("ai") or {}
+        if ai.get("used"):
+            rows.append(["AI 审查建议", f"✔ 已生成（{ai.get('model', '')}）"])
+        elif ai.get("error"):
+            rows.append(["AI 审查建议", f"未生成（{ai.get('error')}）"])
+        if report.get("changed") or report.get("added"):
+            rows.append(["本次修改", ", ".join((report.get("changed") or []) + (report.get("added") or []))])
+        if report.get("backup"):
+            rows.append(["旧版备份", report["backup"]])
+        table(["项目", "结果"], rows)
+        for n in (report.get("notes") or []):
+            print(f"{C.GRAY}提示: {n}{C.RESET}")
+        issues = report.get("issues") or []
+        if issues:
+            print(f"\n{C.BCYAN}问题（错误 {len(report.get('errors') or [])} / 警告 {len(report.get('warnings') or [])}）:{C.RESET}")
+            for i, it in enumerate(issues[:16], 1):
+                sev = {"error": "错误", "warning": "警告", "info": "提示"}.get(it.get("severity"), "问题")
+                color = (C.BRED if it.get("severity") == "error"
+                         else (C.BYELLOW if it.get("severity") == "warning" else C.GRAY))
+                loc = ""
+                if it.get("file"):
+                    loc = f"{it['file']}:{it['line']} " if it.get("line") else f"{it['file']} "
+                print(f"  {color}{i}. [{sev}/{it.get('source', '')}] {loc}{str(it.get('message', ''))[:200]}{C.RESET}")
+            if len(issues) > 16:
+                print(f"  {C.GRAY}…还有 {len(issues) - 16} 条（完整结果可用 app.py --review --json 查看）{C.RESET}")
+        sugg = report.get("suggestions") or []
+        if sugg:
+            print(f"\n{C.BCYAN}修改意见（规则）:{C.RESET}")
+            for i, it in enumerate(sugg, 1):
+                print(f"  {i}. [{it.get('severity', '建议')}] {it.get('text', '')}")
+        ai_items = report.get("ai_suggestions") or []
+        if ai.get("used") and ai_items:
+            print(f"\n{C.BCYAN}AI 审查建议（{ai.get('model', '')}）:{C.RESET}")
+            for i, it in enumerate(ai_items, 1):
+                print(f"  {i}. [{it.get('severity', '建议')}] {it.get('text', '')}")
+        panel_close("")
+
+    def _run_review(self, target, ask_fix: bool = True, auto_fix: bool = False,
+                    use_ai: bool = True) -> dict | None:
+        from .ui import Spinner
+        target = Path(target)
+        spinner = Spinner(f"语法检查 {target.name}")
+        spinner.start()
+        try:
+            report = review_mod.analyze(target, cfg=self.cfg)
+        except Exception as e:
+            spinner.stop()
+            err(f"检查失败: {type(e).__name__}: {e}")
+            return None
+        finally:
+            try:
+                spinner.stop()
+            except Exception:
+                pass
+        if use_ai:
+            spinner = Spinner("AI 审查中，生成修改意见")
+            spinner.start()
+            try:
+                report = review_mod.add_ai_suggestions(report, self.client, self.cfg,
+                                                       model=self.session.model)
+            except Exception as e:
+                report["ai"] = {"used": False, "error": f"{type(e).__name__}: {e}",
+                                "model": self.session.model}
+            finally:
+                try:
+                    spinner.stop()
+                except Exception:
+                    pass
+        else:
+            report["ai"] = {"used": False, "error": "已用 --no-ai 禁用", "model": None}
+        self._show_review(report)
+        try:
+            self.project_dir = target if target.is_dir() else target.parent
+        except Exception:
+            pass
+
+        if report.get("ok") or not (report.get("errors") or []):
+            if report.get("ok"):
+                ok("语法/综合检查通过，无需自动修改。")
+            return report
+        if not (ask_fix or auto_fix):
+            info("未自动修改（--no-fix）。可按上方修改意见手动修改，或用 /edit <修改要求> 让平台修改。")
+            return report
+
+        proceed = bool(auto_fix)
+        if not auto_fix:
+            try:
+                ans = input(f"\n{C.BYELLOW}是否自动修改上述错误？[y/N] {C.RESET}").strip().lower()
+            except (EOFError, KeyboardInterrupt):
+                print()
+                ans = ""
+            proceed = ans in ("y", "yes", "是", "1")
+        if not proceed:
+            info("未自动修改。可按上方修改意见手动修改，或用 /edit <修改要求> 让平台修改。")
+            return report
+        try:
+            alive = self.client.is_alive()
+        except Exception:
+            alive = False
+        if not alive:
+            warn("Ollama 未运行，无法自动修改；可先启动 Ollama，或按上方修改意见手动修改。")
+            return report
+
+        # 自动修改不把模型原始输出刷到终端（内容很长且可能重复）；只显示状态与复查结果
+        def emit(kind: str, payload) -> None:
+            if kind == "token":
+                return
+            if kind == "status":
+                sys.stdout.write(f"\r{C.CYAN}⠿{C.RESET} {payload}\x1b[K\n")
+                sys.stdout.flush()
+            elif kind == "warn":
+                warn(payload)
+
+        print(f"\n{C.BMAGENTA}自动修改{C.RESET} {C.GRAY}（备份→模型修复→复查；只修语法/综合错误）{C.RESET}")
+        try:
+            result = review_mod.fix_target(self.engineer, target, report,
+                                           system_prompt=self.system_prompt(),
+                                           cfg=self.cfg, emit=emit)
+        except KeyboardInterrupt:
+            print()
+            warn("已中断自动修改")
+            return report
+        except Exception as e:
+            err(f"自动修改失败: {type(e).__name__}: {e}")
+            return report
+        final = result.get("report") or report
+        final["changed"] = result.get("changed") or []
+        final["added"] = result.get("added") or []
+        final["backup"] = result.get("backup")
+        print()
+        self._show_review(final, title="修复后检查")
+        if result.get("ok"):
+            ok(f"自动修改完成（{result.get('attempts')} 轮），复查通过；备份: {result.get('backup') or '-'}")
+        else:
+            warn(f"自动修改未完全通过：{result.get('error') or '仍有错误'}；备份: {result.get('backup') or '-'}")
+        return final
 
     def _show_agent_result(self, result: dict) -> None:
         from .ui import table

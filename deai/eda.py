@@ -20,7 +20,8 @@ def _load():
         sys.path.insert(0, str(TOOLS_DIR))
     try:
         mod = importlib.import_module("eda")
-        missing = [n for n in ("env_report", "quartus_compile", "modelsim_sim", "render_waveform")
+        missing = [n for n in ("env_report", "quartus_compile", "modelsim_sim", "vlog_check",
+                               "render_waveform")
                    if not hasattr(mod, n)]
         if missing:
             _err = f"tools/eda 缺少接口: {', '.join(missing)}（模块可能仍在开发/未完成）"
@@ -83,6 +84,31 @@ def modelsim_sim(srcs: list[str], top: str, project_dir: str | Path, run_time: s
     except Exception as e:
         return {"ok": False, "log": "", "errors": [{"file": "", "line": None,
                 "message": f"modelsim_sim 异常: {e}"}], "vcd": None, "wlf": None}
+
+
+def vlog_check(srcs: list[str] | str, project_dir: str | Path | None = None,
+               timeout: int = 120) -> dict:
+    """ModelSim vlog 仅编译（语法检查，不仿真）；见 tools/eda.vlog_check。"""
+    mod = _load()
+    if mod is None:
+        return {"ok": False, "log": "", "errors": [{"file": "", "line": None,
+                "message": f"EDA 模块未就绪: {_err}"}], "warnings": [], "elapsed": 0.0}
+    if isinstance(srcs, (str, Path)):
+        srcs = [srcs]
+    try:
+        return mod.vlog_check([str(s) for s in srcs],
+                              project_dir=str(project_dir) if project_dir else None,
+                              timeout=timeout)
+    except TypeError:
+        try:
+            return mod.vlog_check([str(s) for s in srcs],
+                                  project_dir=str(project_dir) if project_dir else None)
+        except Exception as e:
+            return {"ok": False, "log": "", "errors": [{"file": "", "line": None,
+                    "message": f"vlog_check 异常: {e}"}], "warnings": [], "elapsed": 0.0}
+    except Exception as e:
+        return {"ok": False, "log": "", "errors": [{"file": "", "line": None,
+                "message": f"vlog_check 异常: {e}"}], "warnings": [], "elapsed": 0.0}
 
 
 def render_waveform(vcd_path: str | Path, out_png: str | Path,

@@ -30,6 +30,7 @@ Verilog 工程（RTL + testbench + qsf），自动调用 Quartus 编译、ModelS
 | **本地千问代码模型** | Qwen2.5-Coder-7B-Instruct（Ollama，8GB 显存可跑 Q4） |
 | **自然语言 Agent** | “编写/创建/做一个…项目，放在桌面” → 自动生成完整工程目录 |
 | **按需求修改代码** | `/edit <要求>` 或直接说“把刚才的全加器加上使能端” → 备份旧版→改文件→补引脚→编译→仿真（支持连续多轮修改） |
+| **代码语法检查** | `/check <路径>` 或说“检查 xxx.v 的语法” → 静态 lint + ModelSim `vlog` + Quartus 分析综合；列出错误与修改意见（规则 + AI），并询问是否自动修改（备份→模型只修错误→复查，最多 2 轮） |
 | **代码生成技能** | 从 8 个真实 Quartus 实验蒸馏：要求→端口表→RTL→testbench→qsf→自检（含新增 exp8 外星萤火虫） |
 | **PDF 阅读技能** | PyMuPDF 按页提取；支持 `/pdf "路径.pdf" 读取这篇生成代码` |
 | **Quartus 自动编译** | `quartus_sh --flow compile` + `.qmsg` 错误解析 + 自动改错（≤3 轮） |
@@ -118,6 +119,21 @@ python app.py --check
 > 自动补新端口引脚（按引脚表/需求里写的 SW/LED 重锁）→ Quartus → ModelSim → 波形；
 > 支持连续多轮修改（“把刚才的…再改成…”）。
 
+检查现有代码（单文件或工程目录；语法/综合检查 + 修改意见 + 可选自动修改）：
+
+```
+/check examples\full_adder
+/check D:\我的项目\counter\counter.v
+检查 D:\我的项目\counter\counter.v 有没有语法错误        # 自然语言同样路由
+/check examples\full_adder --no-ai --no-fix            # 只看检查与规则建议
+/check D:\我的项目\bad\bad.v --fix                     # 有错时直接自动修改（不询问）
+```
+
+> 检查内容：静态 lint（结构配对/可综合性/常见风格）→ ModelSim `vlog`（语法）→ Quartus Analysis & Synthesis（map，综合语义）；
+> 都通过才算语法/综合正确。有错误时会列出问题列表与修改意见（规则 + 可选 7B AI 审查），并询问 `是否自动修改上述错误？[y/N]`；
+> 选 y 后：备份到 `workspace/projects/_backups/review_*` → 模型只修错误 → 重新检查（最多 2 轮；某轮改坏会回退到错误更少的版本）。
+> 非交互用法：`python app.py --review <路径> [--auto-fix] [--no-ai] [--json]`（退出码 0=通过，1=有错误，2=路径/模型错误）。
+
 PDF 转代码：
 
 ```
@@ -130,6 +146,7 @@ PDF 转代码：
 |---|---|
 | `/agent <要求>` | 全自动：生成→编译→改错→仿真→波形 |
 | `/edit <要求>` | 修改当前/指定工程：备份→模型改代码→补引脚→编译→仿真→波形（别名 `/modify`） |
+| `/check <路径>` | 代码语法检查 + 修改意见 + 询问自动修改（别名 `/review` `/lint` `/syntax`；`--no-ai` 只看规则建议，`--fix` 直接自动修） |
 | `/code <要求>` | 只生成工程文件 |
 | `/pdf <文件> [页码] [要求]` | 读 PDF（支持引号/空格/中文/目录）并总结或转代码 |
 | `/compile [目录]` / `/sim [目录]` / `/wave <vcd>` | 手动编译 / 仿真 / 渲染波形 |
@@ -144,6 +161,7 @@ PDF 转代码：
 ┌──────────────────────── TUI（prompt_toolkit + ANSI）────────────────────────┐
 │  deai/tui.py：对话 / 自然语言路由（生成·修改） / 斜杠命令 / 会话历史 / 流式渲染 │
 │     ├── deai/agent.py     run_pipeline 生成；run_modify 修改；编译改错→仿真→波形  │
+│     ├── deai/review.py    代码检查：静态 lint + vlog + Quartus map + 意见/自动修改  │
 │     ├── deai/edit.py      修改意图识别 + 目标工程定位（路径/工程名/当前工程）        │
 │     ├── deai/skills.py    技能加载 + 按需求检索（SKILL.md / references）             │
 │     ├── deai/pdf.py       PDF 提取（PyMuPDF）                                        │
@@ -159,6 +177,8 @@ PDF 转代码：
 - **技能即上下文**：技能是 Markdown，按需求检索注入，小模型无需 RAG 框架；
 - **编译器闭环**：Quartus/ModelSim 错误回喂模型 + 确定性修复（reg/wire 冲突、qsf 语法、
   器件型号、下划线断言、未声明变量、顶层 output reg 连子模块输出…），修不好再用按端口生成的兜底 testbench；
+- **检查模式**：`/check <路径>` → 静态 lint + `vlog` + Quartus map；问题映射为修改意见（规则 + AI），
+  可一键自动修改（备份 → 模型只修错误 → 复查；改坏回退）；单文件/工程目录都支持；
 - **修改模式**：`/edit` 或自然语言修改 → 先备份到 `_backups/`，只改受影响文件，保留模块名/端口/引脚，
   新端口自动补引脚并按需求文字（SW3/LED2 等）重锁；改完重新编译+仿真+出波形，可连续多轮改；
 - **模型可替换**：`/model` 可切换任意本地 Ollama 模型。
@@ -282,7 +302,8 @@ python tools\build_installer.py       :: 生成 dist/数电Agent平台-安装器
 python -m compileall -q deai tools app.py installer
 python tests\test_units.py            :: 纯单元测试（CI 可跑）
 python tests\validate_ref_tb.py       :: 需要 ModelSim
-python app.py --check                 :: 需要 Ollama + 模型
+python app.py --check                 :: 需要 Ollama + 模型（7 项，含代码检查自检）
+python app.py --review examples\full_adder --no-ai  :: 非交互代码检查（vlog+Quartus map+lint）
 ```
 
 ## License

@@ -12,7 +12,7 @@ CONFIG_DIR = ROOT / "config"
 
 DEFAULTS = {
     "platform_name": "数电 Agent 平台",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "model": "qwen2.5-coder:7b",
     "ollama": {
         "host": "http://127.0.0.1:11434",
@@ -29,6 +29,12 @@ DEFAULTS = {
         "review": True,
         "max_history_chars": 24000,
         "max_tool_rounds": 3,
+    },
+    "review": {
+        "use_ai": True,
+        "use_vlog": True,
+        "use_quartus": True,
+        "max_files": 60,
     },
     "paths": {
         "skills": "skills",

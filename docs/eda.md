@@ -39,7 +39,7 @@ python tools/eda/selftest.py --quartus   # 额外跑一次 Quartus 全编译，�
 在 Python 中：
 
 ```python
-from tools.eda import env_report, quartus_compile, modelsim_sim, render_waveform
+from tools.eda import env_report, quartus_compile, modelsim_sim, vlog_check, render_waveform
 
 print(env_report())
 # {'quartus': {'bin': 'D:\\quartus\\quartus\\bin64', 'exe': '...\\quartus_sh.exe',
@@ -165,6 +165,21 @@ run <run_time>; vcd flush; quit -f" work.<top>`。
 - 产物直接落在 `project_dir`：`wave.vcd`、`<top>.wlf`、`transcript`、`_sim.do`。
 - 没有 `$dumpfile` 的 testbench 也能出 VCD：模块通过 `vcd file/add` 让 vsim 主动 dump。
 
+### `vlog_check(srcs, project_dir=None, timeout=120) -> dict`
+
+只跑 ModelSim `vlib work` + `vlog -work work`（**不仿真**），用于 `/check` 的语法检查。
+源文件会复制到短 ASCII 临时目录（不修改调用方工程；非 ASCII 源名会映射回原名），返回：
+
+```python
+{"ok": True, "log": "...", "errors": [{"file", "line", "message", "severity"}],
+ "warnings": [...], "elapsed": 0.6, "tool": "modelsim-vlog",
+ "source_map": {"staged_name": "original_name"}}
+```
+
+- 只编译不仿真：不生成 VCD/WLF/transcript，不占用仿真时间；
+- 临时目录不可写时回退到工程最近 ASCII 祖先下的 `.eda_work/vlog/`；
+- 平台封装：`deai.eda.vlog_check(files, project_dir=None, timeout=120)`。
+
 ### `render_waveform(vcd_path, out_png, signals=None, title="") -> dict`
 
 纯 Python 解析 VCD（自写解析器，不依赖第三方库），matplotlib Agg 画方波阶梯图。
@@ -274,7 +289,7 @@ Quartus 的 11 次 warning 典型内容（不影响 ok）：
 ## 7. 文件清单
 
 ```
-tools/eda/__init__.py     # env_report / quartus_compile / modelsim_sim / render_waveform
+tools/eda/__init__.py     # env_report / quartus_compile / modelsim_sim / vlog_check / render_waveform
                           # + parse_vcd（导出，便于测试/二次开发）
 tools/eda/selftest.py     # 一键自检（--quartus / --keep / --demo-root）
 tools/eda/__pycache__/    # 运行时生成，可忽略

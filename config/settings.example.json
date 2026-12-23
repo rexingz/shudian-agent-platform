@@ -1,6 +1,6 @@
 {
   "platform_name": "数电 Agent 平台",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "model": "qwen2.5-coder:7b",
   "ollama": {
     "host": "http://127.0.0.1:11434",
@@ -16,6 +16,12 @@
     "think": false,
     "max_history_chars": 24000,
     "max_tool_rounds": 3
+  },
+  "review": {
+    "use_ai": true,
+    "use_vlog": true,
+    "use_quartus": true,
+    "max_files": 60
   },
   "paths": {
     "skills": "skills",

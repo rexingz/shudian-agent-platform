@@ -1,6 +1,21 @@
 # Changelog
 
-## 训练实验（2026-12-21，未发版）
+## v1.2.0 (2026-12-23)
+
+### 新增
+- **代码语法检查 `/check`**：读取指定路径（单个 `.v/.sv` 文件或工程目录）→ 静态 lint + ModelSim `vlog` 仅编译 + Quartus Analysis & Synthesis（map）；列出问题与修改意见（规则映射 + 可选 7B AI 审查）；交互询问「是否自动修改上述错误？[y/N]」；自动修改 = 备份到 `workspace/projects/_backups/review_*` → 模型只修错误 → 重新检查（最多 2 轮；某轮改坏会回退到错误更少版本）。
+  - 别名 `/review` `/lint` `/syntax`；自然语言“检查 xxx.v 的语法/有没有语法错误”自动路由；支持 `--no-ai`（只看规则建议）、`--fix`（不询问直接修）、`--no-fix`（只检查）。
+  - 单文件位于工程目录时自动带上同目录工程文件一起编译；支持引号/空格路径、工程名、中文提示、当前工程。
+- **非交互入口**：`python app.py --review <路径> [--auto-fix] [--no-ai] [--json]`（退出码 0=通过、1=有错误、2=路径/模型错误）；`--check` 自检新增「代码检查」项（7/7）。
+- `deai/review.py`（路径解析/lint/EDA 检查/建议/自动修复/格式化）、`deai/eda.py::vlog_check`、`tools/eda.vlog_check`（vlog 仅编译，临时 ASCII 目录不污染工程）；`deai/prompt.py` 增加 `CODE_REVIEW_SYSTEM`、`code_review_prompt`、`fix_code_prompt`；`config.review` 配置；`tests/test_units.py` 新增 15 项 `TestReview`（共 45 项，CI 无需 EDA/Ollama）。
+- 含 2026-12-21 的 1.5B QLoRA 小规模验证与 205 条扩充数据（见下方「训练实验」与 `training/README.md`）。
+
+### 改进 / 修复
+- Quartus 输出清洗：过滤处理器数/LogicLock/引脚未约束等噪声警告与 Tcl/Shell 级联错误，清理临时路径与知识库长句；`vlog_check` 对非 ASCII 路径/受限临时目录做回退。
+- `--smoke` 改为写独立 `smoke_loss_log.jsonl`，不再覆盖正式训练 `loss_log.jsonl`（训练实验期间修复）。
+- 自动修复只向模型传递「错误」+规则/错误级建议（AI 的 `[改进]` 建议不参与），失败时回退到错误最少版本，避免小模型过度重构。
+
+## 训练实验（2026-12-21，随 v1.2.0 发布）
 
 ### 新增
 - `training/`：28 条课程 SFT 数据（`data/sft_train.jsonl` + 统计/样例/划分）、`train_qlora.py`（4-bit QLoRA；hidden 分块 lm_head + checkpoint；无 attention_mask；进程显存上限；runbook）、`merge_adapter.py`、`import_ollama.py`、`plot_loss.py`、`eval_compare.py`、`eval_lm_loss.py`、`README.md`（完整实验报告）。
